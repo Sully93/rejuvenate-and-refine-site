@@ -7,9 +7,8 @@ import { X } from "lucide-react";
  * GiftCardPopup: Mother's Month Gift Card promotion modal for Rejuvenate & Refine.
  *
  * Layouts:
- *  - Desktop (md+): photo on the right, form on the left, ribbon overlapping
- *    the top-left corner.
- *  - Mobile: photo as a banner on top, form below, ribbon overlapping top-left.
+ *  - Desktop (md+): photo on the right, form on the left.
+ *  - Mobile: photo as a banner on top, form below.
  *
  * Behavior:
  *  - Appears 5 seconds after page load.
@@ -18,13 +17,11 @@ import { X } from "lucide-react";
  *
  * Brand:
  *  - Cream (#FDFBF7), Espresso (#3D3530), Gold (#B08D57), Blush (#F0E6D8).
- *  - Cormorant Garamond for editorial display; the "&" in "Rejuvenate & Refine"
- *    is always Cormorant Garamond Italic.
+ *  - Cormorant Garamond for editorial display; Jost for body copy.
  *  - No em or en dashes in copy.
  *
- * Assets needed in /public:
- *  - /images/popup/photo.jpg
- *  - /images/popup/ribbon.png
+ * Assets:
+ *  - /images/laser.webp (right-side photo).
  */
 
 const STORAGE_KEY = "rr_giftcard_popup_dismissed_at";
@@ -49,15 +46,6 @@ const initialForm: FormState = {
   email: "",
   details: "",
 };
-
-const Ampersand = () => (
-  <span
-    className="italic"
-    style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 400 }}
-  >
-    &
-  </span>
-);
 
 export default function GiftCardPopup() {
   const [open, setOpen] = useState(false);
@@ -291,8 +279,11 @@ export default function GiftCardPopup() {
 
               <p className="pt-1 text-center text-[10px] text-[#3D3530]/55">
                 Read our{" "}
-                <a href="/terms" className="underline hover:text-[#B08D57]">
-                  Terms <Ampersand /> Conditions
+                <a
+                  href="/privacy-policy"
+                  className="underline hover:text-[#B08D57]"
+                >
+                  Privacy Policy
                 </a>
                 .
               </p>
