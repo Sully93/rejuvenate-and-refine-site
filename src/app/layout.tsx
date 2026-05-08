@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import { BoulevardWidget } from "@/components/BoulevardWidget";
+import GiftCardPopup from "@/components/GiftCardPopup";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -41,6 +42,18 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${jost.variable} antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin=""
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="min-h-screen flex flex-col">
         <SmoothScrollProvider>
           <a href="#main" className="skip-to-content">Skip to content</a>
@@ -49,6 +62,7 @@ export default function RootLayout({
           <Footer />
           <BoulevardWidget />
         </SmoothScrollProvider>
+        <GiftCardPopup />
       </body>
     </html>
   );
