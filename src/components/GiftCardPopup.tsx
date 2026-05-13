@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { X } from "lucide-react";
+import { HERO_REMOUNT_EVENT } from "@/components/BoulevardWidget";
 
 type RecaptchaRenderOptions = {
   sitekey: string;
@@ -118,6 +119,46 @@ export default function GiftCardPopup() {
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = original;
+      // Locking body scroll (and inerting siblings) while the modal is open
+      // leaves framer-motion's cached scroll bounds on the home page hero in
+      // a stale state, pinning the hero overlay to the viewport after close.
+      // Same remount signal the Boulevard widget uses to recover.
+      window.dispatchEvent(new CustomEvent(HERO_REMOUNT_EVENT));
+    };
+  }, [open]);
+
+  // Treat the open popup as a history entry so the browser back button closes
+  // it instead of navigating off the page (and, if there's no previous entry,
+  // out of the site). UI close paths (X / "No, thank you" / successful submit)
+  // set open=false, the cleanup pops our entry, and the result is the same as
+  // pressing back: popup gone, page preserved at the user's scroll position.
+  useEffect(() => {
+    if (!open) return;
+    window.history.pushState({ rrGiftCardPopup: true }, "");
+
+    const onPopState = () => {
+      sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
+      setOpen(false);
+      setStep("offer");
+      setForm(initialForm);
+      setCaptchaToken(null);
+      setCaptchaBlocked(false);
+      setSubmitError(null);
+      captchaWidgetIdRef.current = null;
+    };
+    window.addEventListener("popstate", onPopState);
+
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      // If our marker is still on top of the stack, the popup is closing via
+      // UI (not popstate). Pop the entry we pushed so it doesn't linger as a
+      // dead "forward" target.
+      if (
+        (window.history.state as { rrGiftCardPopup?: boolean } | null)
+          ?.rrGiftCardPopup === true
+      ) {
+        window.history.back();
+      }
     };
   }, [open]);
 
