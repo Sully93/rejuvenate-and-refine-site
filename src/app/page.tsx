@@ -119,19 +119,19 @@ export default function HomePage() {
                 image: "/images/laser.jpg",
                 title:
                   "Multiple technologies, one physician. Every laser and skin treatment selected specifically for your skin type, tone, and concern.",
-                tag: "Laser & Skin",
+                tag: "Smooth & Renew",
               },
               {
                 image: "/images/interventions.jpg",
                 title:
                   "Precision placement guided by surgical anatomy. Botox, dermal fillers, lip fillers, PRP, and more, designed to move naturally and last.",
-                tag: "Injectables & Fillers",
+                tag: "Soften & Lift",
               },
               {
                 image: "/images/IVTherapy.jpg",
                 title:
                   "IV therapy, hormone optimization, and medically supervised weight loss. The inside matters as much as the outside.",
-                tag: "Wellness & Optimization",
+                tag: "Strengthen & Rebalance",
               },
             ]}
           />

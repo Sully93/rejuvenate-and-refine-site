@@ -14,7 +14,7 @@ import type { ServiceData } from "@/lib/service-types";
 
 export const laserHairRemoval: ServiceData = {
   slug: "laser-hair-removal",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "Laser Hair Removal in Prosper, TX",
   subtitle: "Long-term hair reduction on every skin type, including skin of color, using the right wavelength at the right settings.",
   heroImage: "/images/laserhair.webp",
@@ -80,7 +80,7 @@ export const laserHairRemoval: ServiceData = {
 
 export const laserSkinRejuvenation: ServiceData = {
   slug: "laser-skin-rejuvenation",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "Laser Skin Rejuvenation in Prosper, TX",
   subtitle: "Sun damage, uneven tone, and fine lines corrected with virtually no downtime, using protocols developed by Dr. Robledo.",
   heroImage: "/images/laser.webp",
@@ -147,7 +147,7 @@ export const laserSkinRejuvenation: ServiceData = {
 
 export const laserVeinTreatment: ServiceData = {
   slug: "laser-vein-treatment",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "Laser Vein Treatment in Prosper, TX",
   subtitle: "Spider veins and small surface veins on the face and legs cleared with targeted laser energy. Quick treatments with minimal downtime.",
   heroImage: "/images/space6.webp",
@@ -212,7 +212,7 @@ export const laserVeinTreatment: ServiceData = {
 
 export const laserTattooRemoval: ServiceData = {
   slug: "laser-tattoo-removal",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "Laser Tattoo Removal in Prosper, TX",
   subtitle: "Wavelength-specific laser technology that removes any ink color, with realistic expectations set up front.",
   heroImage: "/images/space5.webp",
@@ -278,7 +278,7 @@ export const laserTattooRemoval: ServiceData = {
 
 export const rfMicroneedling: ServiceData = {
   slug: "rf-microneedling",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "RF Microneedling in Prosper, TX",
   subtitle: "The Silfirm X technology offers safe, deep collagen remodeling and real skin tightening in one treatment, using safe protocols developed by Dr. Robledo.",
   heroImage: "/images/space1.webp",
@@ -344,7 +344,7 @@ export const rfMicroneedling: ServiceData = {
 
 export const microneedling: ServiceData = {
   slug: "microneedling",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "Microneedling in Prosper, TX",
   subtitle: "Trigger your skin's natural collagen and elastin response to refine texture, fine lines, and scarring.",
   heroImage: "/images/space4.webp",
@@ -411,7 +411,7 @@ export const microneedling: ServiceData = {
 
 export const nightlase: ServiceData = {
   slug: "nightlase",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "NightLase in Prosper, TX",
   subtitle: "Non-invasive laser treatment that reduces snoring and improves sleep quality, with no incisions, no devices, no anesthesia.",
   heroImage: "/images/spaceDR.webp",
@@ -476,7 +476,7 @@ export const nightlase: ServiceData = {
 
 export const rfBodyContouring: ServiceData = {
   slug: "rf-body-contouring",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "RF Body Contouring in Prosper, TX",
   subtitle: "Tighten skin, reduce localized fat, and smooth cellulite in targeted areas, no cutting, no downtime.",
   heroImage: "/images/space2.webp",
@@ -542,7 +542,7 @@ export const rfBodyContouring: ServiceData = {
 
 export const glaceeHydrodermabrasion: ServiceData = {
   slug: "glacee-hydrodermabrasion",
-  breadcrumb: "Services > Laser & Skin",
+  breadcrumb: "Services > Smooth & Renew",
   h1: "Glacee Hydrodermabrasion in Prosper, TX",
   subtitle: "Medical-grade cleanse, exfoliate, extract, and hydrate using the Glacee system. A different device, a different result. Not a Hydrafacial.",
   heroImage: "/images/space7.webp",

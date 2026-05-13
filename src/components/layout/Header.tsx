@@ -1,21 +1,42 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { Fragment, useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useLenis } from "@/components/SmoothScroll";
 
+interface NavSubItem {
+  label: string;
+  href: string;
+  // When true, render a horizontal separator below this item before the next.
+  // Used to split the Services dropdown's broad outcome categories from the
+  // specific concern shortcuts beneath.
+  groupEnd?: boolean;
+}
+
 interface NavItem {
   label: string;
   href: string;
+  dropdown?: NavSubItem[];
 }
 
 const navItems: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
+  {
+    label: "Services",
+    href: "/services",
+    dropdown: [
+      { label: "Smooth & Renew", href: "/services#laser" },
+      { label: "Soften & Lift", href: "/services#injectables" },
+      { label: "Strengthen & Rebalance", href: "/services#wellness", groupEnd: true },
+      { label: "Hair Loss", href: "/services/prp-prf-therapy" },
+      { label: "Weight Loss", href: "/services/medical-weight-loss" },
+      { label: "Hormones & Menopause", href: "/services/hormone-optimization" },
+    ],
+  },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
 ];
@@ -28,7 +49,24 @@ function isActive(pathname: string, href: string) {
 export function Header() {
   const lenis = useLenis();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenDropdown(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openDropdown]);
+
+  // Close any open desktop dropdown on route change so it doesn't linger as
+  // an "open" overlay on the destination page when the user clicks the parent
+  // (e.g. "Services") link itself rather than a sub-item.
+  useEffect(() => {
+    setOpenDropdown(null);
+  }, [pathname]);
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -111,24 +149,116 @@ export function Header() {
           <div className="hidden lg:flex items-center space-x-8 lg:justify-self-center">
             {navItems.map((item) => {
               const active = isActive(pathname ?? "/", item.href);
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative px-1 py-2 text-base font-normal tracking-wide transition-colors duration-500 group ${
-                    isScrolled ? "text-warm-dark" : transparentTextClass
-                  }`}
-                >
-                  <span className="group-hover:text-brass transition-colors duration-300">
+              const hasDropdown = !!item.dropdown?.length;
+              const isOpen = openDropdown === item.label;
+
+              const linkClass = `relative px-1 py-2 text-base font-normal tracking-wide transition-colors duration-500 group ${
+                isScrolled ? "text-warm-dark" : transparentTextClass
+              }`;
+
+              const linkContent = (
+                <>
+                  <span className="inline-flex items-center gap-1 group-hover:text-brass transition-colors duration-300">
                     {item.label}
+                    {hasDropdown && (
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    )}
                   </span>
                   <span
                     className={`absolute bottom-0 left-0 h-[0.125rem] bg-brass transition-all duration-300 ${
                       active ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                   />
-                </Link>
+                </>
+              );
+
+              if (!hasDropdown) {
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={linkClass}
+                  >
+                    {linkContent}
+                  </Link>
+                );
+              }
+
+              return (
+                <div
+                  key={item.label}
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown(item.label)}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                  onFocus={() => setOpenDropdown(item.label)}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                      setOpenDropdown(null);
+                    }
+                  }}
+                >
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    aria-haspopup="menu"
+                    aria-expanded={isOpen}
+                    className={linkClass}
+                  >
+                    {linkContent}
+                  </Link>
+
+                  {/* Dropdown — pt-3 inside the absolute wrapper keeps the hover
+                      hit-area continuous between the trigger and the panel. */}
+                  <div
+                    className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 transition-opacity duration-200 ${
+                      isOpen
+                        ? "visible opacity-100"
+                        : "invisible opacity-0"
+                    }`}
+                  >
+                    <div
+                      role="menu"
+                      aria-label={`${item.label} categories`}
+                      className="min-w-[14rem] rounded-md border border-linen bg-cream py-2 shadow-lg ring-1 ring-warm-dark/5"
+                    >
+                      {item.dropdown!.map((sub) => (
+                        <Fragment key={sub.href}>
+                          <Link
+                            href={sub.href}
+                            role="menuitem"
+                            onClick={() => setOpenDropdown(null)}
+                            className="block px-5 py-2.5 text-sm tracking-wide text-warm-dark transition-colors hover:bg-linen hover:text-brass"
+                          >
+                            {sub.label}
+                          </Link>
+                          {sub.groupEnd && (
+                            <div
+                              role="separator"
+                              aria-orientation="horizontal"
+                              className="my-1 border-t border-linen"
+                            />
+                          )}
+                        </Fragment>
+                      ))}
+                      <div className="mt-1 border-t border-linen pt-1">
+                        <Link
+                          href={item.href}
+                          role="menuitem"
+                          onClick={() => setOpenDropdown(null)}
+                          className="block px-5 py-2.5 text-sm italic tracking-wide text-brass-label transition-colors hover:bg-linen hover:text-brass"
+                        >
+                          View all services
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -180,20 +310,43 @@ export function Header() {
         }`}
       >
         <div className="px-6 pt-4 pb-8 space-y-1 border-t border-linen">
-          {[...navItems, { label: "Contact", href: "/contact" }].map((item) => {
+          {[...navItems, { label: "Contact", href: "/contact" } as NavItem].map((item) => {
             const active = isActive(pathname ?? "/", item.href);
             return (
-              <Link
-                key={item.label}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`block min-h-[2.75rem] py-3 text-base transition-colors duration-200 ${
-                  active ? "text-brass-label font-medium" : "text-warm-dark hover:text-brass-label"
-                }`}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
+              <div key={item.label}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`block min-h-[2.75rem] py-3 text-base transition-colors duration-200 ${
+                    active ? "text-brass-label font-medium" : "text-warm-dark hover:text-brass-label"
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+                {item.dropdown?.length ? (
+                  <div className="-mt-1 mb-2 ml-4 space-y-0.5 border-l border-linen pl-4">
+                    {item.dropdown.map((sub) => (
+                      <Fragment key={sub.href}>
+                        <Link
+                          href={sub.href}
+                          className="block py-2 text-sm text-warm-dark/80 transition-colors hover:text-brass-label"
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                          {sub.label}
+                        </Link>
+                        {sub.groupEnd && (
+                          <div
+                            role="separator"
+                            aria-orientation="horizontal"
+                            className="my-1 border-t border-linen"
+                          />
+                        )}
+                      </Fragment>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             );
           })}
           <Button

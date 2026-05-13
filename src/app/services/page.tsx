@@ -7,6 +7,7 @@ import { FeatureImageSplit } from "@/components/ui/feature-image-split";
 
 type ServiceItem = {
   title: string;
+  subtitle?: string;
   description: string;
   tag: string;
   href: string;
@@ -16,20 +17,23 @@ type ServiceItem = {
 
 const injectables: ServiceItem[] = [
   {
-    title: "Neuromodulators. Botox, Letybo & Dysport",
+    title: "Expression Line Treatment",
+    subtitle: "Botox, Letybo, Dysport",
     description: "Precision-placed injections that smooth expression lines and prevent new ones.",
     tag: "Injectable",
     href: "/services/neuromodulators",
     imageUrl: "/images/inject2.webp",
   },
   {
-    title: "Dermal Fillers",
+    title: "Volume Restoration",
+    subtitle: "Dermal Fillers",
     description: "Lip, cheek, jawline, under-eye, temples, and folds. Used selectively, never as a default.",
     tag: "Filler",
     href: "/services/dermal-fillers",
   },
   {
-    title: "PRP & PRF Therapy",
+    title: "Regenerative Therapy",
+    subtitle: "PRP & PRF",
     description: "Your own blood-derived growth factors to rebuild collagen and restore skin.",
     tag: "Regenerative",
     href: "/services/prp-prf-therapy",
@@ -38,32 +42,36 @@ const injectables: ServiceItem[] = [
 
 const laserSkin: ServiceItem[] = [
   {
-    title: "Laser Hair Removal",
+    title: "Long-Term Hair Reduction",
+    subtitle: "Laser Hair Removal",
     description: "Long-term hair reduction on every skin type, including skin of color.",
     tag: "Laser",
     href: "/services/laser-hair-removal",
     imageUrl: "/images/laserhair.webp",
   },
   {
-    title: "Laser Skin Rejuvenation",
+    title: "Skin Tone Correction",
+    subtitle: "Laser Skin Rejuvenation",
     description: "Sun damage, tone, and fine lines corrected with no pain, no downtime protocols.",
     tag: "Laser",
     href: "/services/laser-skin-rejuvenation",
   },
   {
-    title: "Laser Vein Treatment",
+    title: "Spider Vein Clearance",
+    subtitle: "Laser Vein Treatment",
     description: "Spider veins and small surface veins cleared with targeted laser energy. No needles, no compression stockings.",
     tag: "Laser",
     href: "/services/laser-vein-treatment",
   },
   {
-    title: "Laser Tattoo Removal",
+    title: "Tattoo Removal",
     description: "Wavelength-specific laser technology that removes any ink color.",
     tag: "Laser",
     href: "/services/laser-tattoo-removal",
   },
   {
-    title: "RF Microneedling",
+    title: "Non-Surgical Skin Tightening",
+    subtitle: "RF Microneedling",
     description: "Deep collagen remodeling and real skin tightening in one treatment.",
     tag: "Skin",
     href: "/services/rf-microneedling",
@@ -75,19 +83,22 @@ const laserSkin: ServiceItem[] = [
     href: "/services/microneedling",
   },
   {
-    title: "NightLase",
+    title: "Snoring Reduction",
+    subtitle: "NightLase",
     description: "Non-invasive laser treatment that reduces snoring and improves sleep.",
     tag: "Laser",
     href: "/services/nightlase",
   },
   {
-    title: "RF Body Contouring",
+    title: "Body Contouring & Skin Tightening",
+    subtitle: "RF Body Contouring",
     description: "Tighten skin and reduce localized fat in targeted areas, no downtime.",
     tag: "Body",
     href: "/services/rf-body-contouring",
   },
   {
-    title: "Glacee Hydrodermabrasion",
+    title: "Medical-Grade Facial",
+    subtitle: "Glacee Hydrodermabrasion",
     description: "Medical-grade cleanse, exfoliate, extract, and hydrate. Not a Hydrafacial.",
     tag: "Facial",
     href: "/services/glacee-hydrodermabrasion",
@@ -103,26 +114,29 @@ const wellness: ServiceItem[] = [
     imageUrl: "/images/IVService.webp",
   },
   {
-    title: "Medical Weight Loss (GLP-1)",
+    title: "Medical Weight Management",
+    subtitle: "GLP-1 Program",
     description: "Physician-supervised GLP-1 program with body composition tracking, not just the scale.",
     tag: "Weight Loss",
     href: "/services/medical-weight-loss",
   },
   {
-    title: "Hormone Optimization",
+    title: "Hormone Therapy",
+    subtitle: "Bioidentical Hormone Optimization",
     description: "Bioidentical hormone therapy guided by comprehensive labs and follow-up.",
     tag: "Wellness",
     href: "/services/hormone-optimization",
     consultRequired: true,
   },
   {
-    title: "Pelvic Floor Wellness",
+    title: "Pelvic Floor Restoration",
+    subtitle: "Pelvic Floor Wellness",
     description: "Non-invasive electromagnetic treatment that restores pelvic floor strength.",
     tag: "Wellness",
     href: "/services/pelvic-floor-wellness",
   },
   {
-    title: "Wellness Supplementation",
+    title: "Physician-Guided Supplementation",
     description: "Targeted, physician-guided supplementation protocols for recovery, sleep, cognition, and body composition.",
     tag: "Wellness",
     href: "/services/wellness-supplementation",
@@ -132,19 +146,19 @@ const wellness: ServiceItem[] = [
 const sections = [
   {
     id: "laser",
-    title: "Laser & Skin",
+    title: "Smooth & Renew",
     bg: "bg-cream",
     cards: laserSkin,
   },
   {
     id: "injectables",
-    title: "Injectables",
+    title: "Soften & Lift",
     bg: "bg-linen",
     cards: injectables,
   },
   {
     id: "wellness",
-    title: "Wellness & Optimization",
+    title: "Strengthen & Rebalance",
     bg: "bg-cream",
     cards: wellness,
   },
@@ -176,6 +190,7 @@ export default function ServicesPage() {
                   variant="featured"
                   tag={featured.tag}
                   title={featured.title}
+                  subtitle={featured.subtitle}
                   description={featured.description}
                   imageUrl={featured.imageUrl}
                   href={featured.href}
@@ -191,6 +206,7 @@ export default function ServicesPage() {
                       key={card.title}
                       tag={card.tag}
                       title={card.title}
+                      subtitle={card.subtitle}
                       description={card.description}
                       href={card.href}
                       consultRequired={card.consultRequired}
