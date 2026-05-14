@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -63,6 +64,7 @@ export default function RootLayout({
           <BoulevardWidget />
         </SmoothScrollProvider>
         <GiftCardPopup />
+        <Script src="/chatbot/chat-widget.js" strategy="afterInteractive" />
       </body>
     </html>
   );
