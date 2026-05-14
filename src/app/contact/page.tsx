@@ -9,10 +9,6 @@ export default function ContactPage() {
         label="Contact"
         title="Come see us."
         subtitle="Consultation, questions, or just hello."
-        primaryButtonText="Book a consultation"
-        primaryButtonHref="#book-now"
-        secondaryButtonText="Call us"
-        secondaryButtonHref="tel:+14693970434"
         imageUrl="/images/space2.webp"
         size="compact"
         overlayOpacity={55}
@@ -112,7 +108,7 @@ export default function ContactPage() {
           imageSrc="/images/space2.webp"
           imageAlt="Rejuvenate and Refine clinic interior"
           buttonPrimary={{
-            label: "Start here",
+            label: "Book Your Visit",
             href: "#book-now",
           }}
           buttonSecondary={{

@@ -206,7 +206,7 @@ export default function HomePage() {
             heading="A space designed for you"
             description="Rejuvenate & Refine was designed from the ground up to meet surgical-grade standards, while feeling like a place you genuinely want to spend time. Every detail was considered, from the warmth of the lighting to the quiet of the suites. Clean, modern, and built around your comfort."
             linkUrl="#book-now"
-            linkText="Schedule a visit"
+            linkText="Book Your Visit"
             features={[
               {
                 id: "clinic-1",
@@ -325,7 +325,7 @@ export default function HomePage() {
           imageSrc="/images/space2.jpg"
           imageAlt="Rejuvenate and Refine clinic interior"
           buttonPrimary={{
-            label: "Start here",
+            label: "Book Your Visit",
             href: "#book-now",
           }}
           buttonSecondary={{
@@ -408,7 +408,7 @@ function CinematicHero() {
               onClick={() => window.blvd?.openBookingWidget()}
               className="inline-flex items-center justify-center rounded-full bg-brass px-5 py-3 sm:px-7 font-sans text-[clamp(0.75rem,2vw+0.375rem,0.875rem)] font-medium tracking-wider uppercase text-cream hover:bg-brass-dark transition-colors"
             >
-              See What&apos;s Possible
+              Book Your Visit
             </button>
             <Link
               href="/services"

@@ -33,6 +33,13 @@ widget (`window.blvd?.openBookingWidget()`), either directly or via the
    exactly as-is (two buttons in the hero).
 2. **Scope** — standardize the four primary booking-CTA label variants only.
    Secondary / navigational buttons are explicitly left alone.
+3. **Contact page hero** — remove its button row entirely (both the primary
+   booking button and the "Call us" secondary). Decided during implementation
+   review: the contact page already carries phone/email/map in the body, a
+   full `FeatureImageSplit` booking CTA at the foot of the page, and the
+   persistent header button — so the hero buttons were redundant. `PageHero`
+   already treats all button props as optional, so this is a clean prop
+   removal.
 
 ## Changes
 
@@ -44,6 +51,10 @@ All four label variants below become the string **"Book Your Visit"**.
 | "Start here" (×10) | `buttonPrimary.label` passed to `FeatureImageSplit` on: `src/app/page.tsx`, `src/app/about/page.tsx`, `src/app/services/page.tsx`, `src/app/contact/page.tsx`, `src/app/blog/page.tsx`, `src/app/blog/dark-spots-melasma-truth/page.tsx`, `src/app/blog/scale-worst-way-measure-body/page.tsx`, `src/app/blog/your-face-doesnt-age-evenly/page.tsx`, `src/app/blog/what-starts-declining-in-your-30s/page.tsx`, and `src/components/ServiceDetailPage.tsx`. |
 | "Book a consultation" | `src/app/contact/page.tsx` — `PageHero` `primaryButtonText`. |
 | "Schedule a visit" | `src/app/page.tsx` — `FeatureClinicList` `linkText` ("A space designed for you" section). |
+
+Additionally, `src/app/contact/page.tsx` — remove the `primaryButtonText`,
+`primaryButtonHref`, `secondaryButtonText`, and `secondaryButtonHref` props
+from the `PageHero` (see decision 3 above).
 
 Line numbers are from the 2026-05-14 state of the branch and may drift; match
 on the label string when implementing.

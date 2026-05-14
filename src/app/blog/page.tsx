@@ -202,7 +202,7 @@ export default function BlogPage() {
           imageSrc="/images/space2.webp"
           imageAlt="Rejuvenate and Refine clinic interior"
           buttonPrimary={{
-            label: "Start here",
+            label: "Book Your Visit",
             href: "#book-now",
           }}
           buttonSecondary={{

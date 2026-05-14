@@ -250,7 +250,7 @@ export default function BlogPost() {
           imageSrc="/images/space2.jpg"
           imageAlt="Rejuvenate and Refine clinic interior"
           buttonPrimary={{
-            label: "Start here",
+            label: "Book Your Visit",
             href: "#book-now",
           }}
           buttonSecondary={{
