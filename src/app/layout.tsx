@@ -54,6 +54,14 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap"
           rel="stylesheet"
         />
+        <Script
+          src="https://plausible.io/js/pa-DoN3F6rZg4AKPGpYb8XSp.js"
+          strategy="afterInteractive"
+          async
+        />
+        <Script id="plausible-init" strategy="afterInteractive">
+          {`window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()`}
+        </Script>
       </head>
       <body className="min-h-screen flex flex-col">
         <SmoothScrollProvider>
