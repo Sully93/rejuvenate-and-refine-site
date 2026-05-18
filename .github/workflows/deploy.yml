@@ -32,7 +32,13 @@ jobs:
 
       - run: npm ci
 
+      # NEXT_PUBLIC_* vars are baked into the JS bundle at build time, NOT
+      # read from the Worker at runtime — so they must be set HERE, not as
+      # Cloudflare Worker secrets. Server-only vars (RECAPTCHA_SECRET_KEY,
+      # GHL_WEBHOOK_URL) are correctly placed as Cloudflare runtime secrets.
       - run: npx opennextjs-cloudflare build
+        env:
+          NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
 
       - name: Deploy to production
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -28,9 +28,20 @@ declare global {
   }
 }
 
-const RECAPTCHA_SITE_KEY =
-  process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
-  "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"; // Google's public test key fallback
+// NEXT_PUBLIC_RECAPTCHA_SITE_KEY is inlined at build time. A missing key in
+// production used to silently fall back to Google's public test key — which
+// always validates, turning reCAPTCHA into a no-op and letting all spam
+// through. Fail loudly at build time instead so a misconfigured deploy is
+// visible. In dev we tolerate an empty value (the widget simply won't load).
+if (
+  !process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY &&
+  process.env.NODE_ENV === "production"
+) {
+  throw new Error(
+    "NEXT_PUBLIC_RECAPTCHA_SITE_KEY must be set in the build environment for production builds.",
+  );
+}
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
 
 /**
  * GiftCardPopup: $50-off new-patient offer modal for Rejuvenate & Refine.
