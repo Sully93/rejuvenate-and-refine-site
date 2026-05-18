@@ -39,18 +39,6 @@ const teamMembers = [
     image: "/images/abby.webp",
   },
   {
-    name: "LaKiesha",
-    role: "PA-C",
-    desc: "Physician Assistant with specialized training in aesthetic medicine. Precise, experienced, and committed to results that feel completely natural.",
-    image: "/images/LaKiesha.webp",
-  },
-  {
-    name: "Susen",
-    role: "NP",
-    desc: "Expert in facials, peels, and personalized skincare regimens.",
-    image: "/images/susen.webp",
-  },
-  {
     name: "Darren",
     role: "RN",
     desc: "Registered nurse with a clinical background and a sharp eye for detail. Ensures every aspect of your visit meets the standard this practice is built on.",
@@ -214,7 +202,7 @@ export default function AboutPage() {
             subtitle="Every member of this team is someone Dr. Robledo has stood beside through the hardest moments in medicine. They bring that same clinical depth and calm to your care."
             centered={false}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12 mt-12 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mt-12 items-start">
             {teamMembers.map((member) => (
               <div key={member.name} className="text-center">
                 <div className="relative w-48 h-48 md:w-52 md:h-52 rounded-full bg-cream mx-auto mb-5 overflow-hidden">
@@ -312,11 +300,11 @@ export default function AboutPage() {
       <div className="bg-linen pt-16 md:pt-20">
         <FeatureImageSplit
           title="The best version of you is closer than you think."
-          description="Start with a complimentary consultation. Dr. Robledo will build a plan around your goals, your timeline, and nothing else."
+          description="Start with a comprehensive consultation. The fee is credited toward your treatment, and Dr. Robledo will build a plan around your goals, your timeline, and nothing else."
           imageSrc="/images/space2.webp"
           imageAlt="Rejuvenate and Refine clinic interior"
           buttonPrimary={{
-            label: "Start here",
+            label: "Book Your Visit",
             href: "#book-now",
           }}
           buttonSecondary={{

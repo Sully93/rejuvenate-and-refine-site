@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
 import Script from "next/script";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import { BoulevardWidget } from "@/components/BoulevardWidget";
+import GiftCardPopup from "@/components/GiftCardPopup";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -60,6 +61,8 @@ export default function RootLayout({
           <Footer />
           <BoulevardWidget />
         </SmoothScrollProvider>
+        <GiftCardPopup />
+        <Script src="/chatbot/chat-widget.js" strategy="afterInteractive" />
       </body>
     </html>
   );

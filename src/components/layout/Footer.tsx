@@ -29,12 +29,13 @@ const usefulLinks = [
 const socialLinks = [
   { label: "Instagram", href: "https://www.instagram.com/rejuvenateandrefinemedspa/", icon: <InstagramIcon /> },
   { label: "TikTok", href: "https://www.tiktok.com/@rejuvenateandrefine", icon: <TikTokIcon /> },
-  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61582055431119", icon: <FacebookIcon /> },
+  { label: "Facebook", href: "https://www.facebook.com/rejuvenateandrefinemedspa/", icon: <FacebookIcon /> },
 ];
 
 const hours = [
-  { day: "Mon – Fri", time: "9:00 AM – 5:00 PM" },
-  { day: "Saturday", time: "By Appointment" },
+  { day: "Mon, Tue", time: "By Appointment" },
+  { day: "Wed to Fri", time: "9:00 AM to 5:00 PM" },
+  { day: "Saturday", time: "9:00 AM to 3:00 PM" },
   { day: "Sunday", time: "Closed" },
 ];
 

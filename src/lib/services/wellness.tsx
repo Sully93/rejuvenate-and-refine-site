@@ -11,7 +11,7 @@ import type { ServiceData } from "@/lib/service-types";
 
 export const ivTherapy: ServiceData = {
   slug: "iv-therapy",
-  breadcrumb: "Services > Wellness",
+  breadcrumb: "Services > Strengthen & Rebalance",
   h1: "IV Therapy in Prosper, TX",
   subtitle: "Targeted vitamins, minerals, and hydration delivered directly into your bloodstream for near-complete absorption.",
   heroImage: "/images/IVService.webp",
@@ -77,7 +77,7 @@ export const ivTherapy: ServiceData = {
 
 export const medicalWeightLoss: ServiceData = {
   slug: "medical-weight-loss",
-  breadcrumb: "Services > Wellness",
+  breadcrumb: "Services > Strengthen & Rebalance",
   h1: "Medical Weight Loss in Prosper, TX",
   subtitle: "Physician-supervised GLP-1 program with body composition tracking, not just the scale, and a plan for lasting results.",
   heroImage: "/images/space2.webp",
@@ -144,7 +144,7 @@ export const medicalWeightLoss: ServiceData = {
 
 export const hormoneOptimization: ServiceData = {
   slug: "hormone-optimization",
-  breadcrumb: "Services > Wellness",
+  breadcrumb: "Services > Strengthen & Rebalance",
   h1: "Hormone Optimization in Prosper, TX",
   subtitle: "Bioidentical hormone replacement therapy for men and women, guided by comprehensive lab work and clinical follow-up.",
   heroImage: "/images/space5.webp",
@@ -210,7 +210,7 @@ export const hormoneOptimization: ServiceData = {
 
 export const pelvicFloorWellness: ServiceData = {
   slug: "pelvic-floor-wellness",
-  breadcrumb: "Services > Wellness",
+  breadcrumb: "Services > Strengthen & Rebalance",
   h1: "Pelvic Floor Wellness in Prosper, TX",
   subtitle: "Non-invasive electromagnetic treatment that restores pelvic floor strength, fully clothed, no downtime.",
   heroImage: "/images/space8.webp",
@@ -275,7 +275,7 @@ export const pelvicFloorWellness: ServiceData = {
 
 export const wellnessSupplementation: ServiceData = {
   slug: "wellness-supplementation",
-  breadcrumb: "Services > Wellness",
+  breadcrumb: "Services > Strengthen & Rebalance",
   h1: "Wellness Supplementation in Prosper, TX",
   subtitle: "Targeted, physician-guided supplementation protocols for recovery, sleep, cognition, and body composition. Always informed by your labs.",
   heroImage: "/images/space6.webp",

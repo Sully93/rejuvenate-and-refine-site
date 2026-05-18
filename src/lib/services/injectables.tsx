@@ -8,7 +8,7 @@ import type { ServiceData } from "@/lib/service-types";
 
 export const neuromodulators: ServiceData = {
   slug: "neuromodulators",
-  breadcrumb: "Services > Injectables",
+  breadcrumb: "Services > Soften & Lift",
   h1: "Neuromodulators in Prosper, TX",
   subtitle: "Smooth expression lines and prevent new ones with precision-placed Botox, Letybo, or Dysport. Results in 3 to 7 days, lasting 3 to 4 months.",
   heroImage: "/images/inject2.webp",
@@ -74,7 +74,7 @@ export const neuromodulators: ServiceData = {
 
 export const dermalFillers: ServiceData = {
   slug: "dermal-fillers",
-  breadcrumb: "Services > Injectables",
+  breadcrumb: "Services > Soften & Lift",
   h1: "Dermal Fillers in Prosper, TX",
   subtitle: "One conservative, surgeon-led approach to filler. Lips, cheeks, jawline, under-eyes, temples, and folds, used selectively when filler is genuinely the right tool.",
   heroImage: "/images/interventions.webp",
@@ -145,7 +145,7 @@ export const dermalFillers: ServiceData = {
 
 export const prpPrfTherapy: ServiceData = {
   slug: "prp-prf-therapy",
-  breadcrumb: "Services > Injectables",
+  breadcrumb: "Services > Soften & Lift",
   h1: "PRP & PRF Therapy in Prosper, TX",
   subtitle: "Use your own blood-derived growth factors to rebuild collagen, refine skin texture, and support hair regrowth.",
   heroImage: "/images/space4.webp",

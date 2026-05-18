@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { motion, type Variants } from 'framer-motion';
+import { motion, type Variants } from 'motion/react';
 
 
 import { cn } from '@/lib/utils';
@@ -29,6 +29,10 @@ export interface ServiceBlogCardProps
   tag: string;
   price?: string;
   title: string;
+  // Optional technical / clinical name shown in italic under the outcome
+  // headline. Lets the card lead with the pain-point ("Goodbye to Shaving")
+  // while keeping the searchable term ("Laser Hair Removal") visible.
+  subtitle?: string;
   description: string;
   imageUrl?: string;
   href: string;
@@ -53,6 +57,7 @@ const ServiceBlogCard = React.forwardRef<HTMLDivElement, ServiceBlogCardProps>(
       tag,
       price,
       title,
+      subtitle,
       description,
       imageUrl,
       href,
@@ -95,13 +100,19 @@ const ServiceBlogCard = React.forwardRef<HTMLDivElement, ServiceBlogCardProps>(
               )}
             </div>
 
-            <h3 className="mb-3 font-serif text-xl font-normal leading-tight text-warm-dark lg:text-2xl">
+            <h3 className="mb-1 font-serif text-xl font-normal leading-tight text-warm-dark lg:text-2xl">
               <span className="bg-gradient-to-r from-forest to-forest bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
                 {title}
               </span>
             </h3>
 
-            <p className="font-sans text-base text-warm-dark/70 leading-relaxed">
+            {subtitle && (
+              <p className="mb-3 font-sans text-sm italic text-warm-dark/55">
+                {subtitle}
+              </p>
+            )}
+
+            <p className={cn("font-sans text-base text-warm-dark/70 leading-relaxed", !subtitle && "mt-3")}>
               {description}
             </p>
           </div>
@@ -121,7 +132,7 @@ const ServiceBlogCard = React.forwardRef<HTMLDivElement, ServiceBlogCardProps>(
         <Link
           href={href}
           className="absolute inset-0 z-10"
-          aria-label={`Learn more about ${title}`}
+          aria-label={`Learn more about ${title}${subtitle ? `, ${subtitle}` : ""}`}
         >
           <span className="sr-only">Learn More</span>
         </Link>
