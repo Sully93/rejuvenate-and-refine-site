@@ -346,7 +346,7 @@ function CinematicHero() {
     offset: ["start start", "end end"],
   });
 
-  const blurPx = useTransform(scrollYProgress, [0, 0.6], [8, 0]);
+  const blurPx = useTransform(scrollYProgress, [0, 0.45], [8, 0]);
   const gridFilter = useTransform(blurPx, (b) => `blur(${b}px)`);
 
   // The Boulevard booking widget leaves framer-motion's useScroll in a stale
@@ -366,7 +366,7 @@ function CinematicHero() {
       className="relative -mt-20 bg-cream"
       aria-label="Rejuvenate and Refine hero"
     >
-      <ContainerScroll key={remountKey} className="h-[350vh]">
+      <ContainerScroll key={remountKey} className="h-[200vh]">
         <motion.div
           style={{ filter: gridFilter, willChange: "filter" }}
           className="sticky left-0 top-0 z-0 h-screen w-full p-4"
