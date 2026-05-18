@@ -50,6 +50,12 @@ export function Header() {
   const lenis = useLenis();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  // Tracks which dropdown is expanded inside the mobile menu. Independent of
+  // `openDropdown` (which is for the desktop hover dropdown) so the two don't
+  // step on each other at the lg breakpoint boundary.
+  const [mobileOpenDropdown, setMobileOpenDropdown] = useState<string | null>(
+    null,
+  );
   const pathname = usePathname();
 
   useEffect(() => {
@@ -66,6 +72,9 @@ export function Header() {
       lenis?.stop();
       return () => { lenis?.start(); };
     }
+    // When the mobile menu closes, also collapse any expanded dropdown so
+    // it starts fresh next time the menu opens.
+    setMobileOpenDropdown(null);
   }, [isMobileMenuOpen, lenis]);
 
   // Pages without a dark hero image need the nav to always be in "solid" mode
@@ -308,9 +317,14 @@ export function Header() {
         <div className="px-6 pt-4 pb-8 space-y-1 border-t border-linen">
           {[...navItems, { label: "Contact", href: "/contact" } as NavItem].map((item) => {
             const active = isActive(pathname ?? "/", item.href);
-            return (
-              <div key={item.label}>
+            const hasDropdown = !!item.dropdown?.length;
+            const isExpanded = mobileOpenDropdown === item.label;
+
+            // No dropdown: plain link.
+            if (!hasDropdown) {
+              return (
                 <Link
+                  key={item.label}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={`block min-h-[2.75rem] py-3 text-base transition-colors duration-200 ${
@@ -320,14 +334,53 @@ export function Header() {
                 >
                   {item.label}
                 </Link>
-                {item.dropdown?.length ? (
-                  <div className="-mt-1 mb-2 ml-4 space-y-0.5 border-l border-linen pl-4">
-                    {item.dropdown.map((sub) => (
+              );
+            }
+
+            // Dropdown: row becomes a button that toggles expansion. Sub-
+            // items render inside an animated panel; "View all services"
+            // mirrors the desktop dropdown's trailing link.
+            return (
+              <div key={item.label}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileOpenDropdown((cur) =>
+                      cur === item.label ? null : item.label,
+                    )
+                  }
+                  aria-expanded={isExpanded}
+                  aria-controls={`mobile-dropdown-${item.label}`}
+                  className={`flex w-full items-center justify-between min-h-[2.75rem] py-3 text-base transition-colors duration-200 ${
+                    active ? "text-brass-label font-medium" : "text-warm-dark hover:text-brass-label"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`h-4 w-4 transition-transform duration-200 ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                <div
+                  id={`mobile-dropdown-${item.label}`}
+                  aria-hidden={!isExpanded}
+                  {...(!isExpanded && { inert: true })}
+                  className={`overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${
+                    isExpanded ? "max-h-[40rem] opacity-100" : "max-h-0 opacity-0"
+                  }`}
+                >
+                  <div className="mb-2 ml-4 space-y-0.5 border-l border-linen pl-4 pt-1">
+                    {item.dropdown!.map((sub) => (
                       <Fragment key={sub.href}>
                         <Link
                           href={sub.href}
                           className="block py-2 text-sm text-warm-dark/80 transition-colors hover:text-brass-label"
-                          onClick={() => setIsMobileMenuOpen(false)}
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            setMobileOpenDropdown(null);
+                          }}
                         >
                           {sub.label}
                         </Link>
@@ -340,8 +393,18 @@ export function Header() {
                         )}
                       </Fragment>
                     ))}
+                    <Link
+                      href={item.href}
+                      className="block py-2 text-sm italic tracking-wide text-brass-label transition-colors hover:text-brass"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setMobileOpenDropdown(null);
+                      }}
+                    >
+                      View all services
+                    </Link>
                   </div>
-                ) : null}
+                </div>
               </div>
             );
           })}
