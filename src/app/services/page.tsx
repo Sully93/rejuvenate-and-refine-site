@@ -47,7 +47,7 @@ const laserSkin: ServiceItem[] = [
     description: "Long-term hair reduction on every skin type, including skin of color.",
     tag: "Laser",
     href: "/services/laser-hair-removal",
-    imageUrl: "/images/laserhair.webp",
+    imageUrl: "/images/lasermachine.webp",
   },
   {
     title: "Skin Tone Correction",
