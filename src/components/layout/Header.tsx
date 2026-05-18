@@ -61,13 +61,6 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [openDropdown]);
 
-  // Close any open desktop dropdown on route change so it doesn't linger as
-  // an "open" overlay on the destination page when the user clicks the parent
-  // (e.g. "Services") link itself rather than a sub-item.
-  useEffect(() => {
-    setOpenDropdown(null);
-  }, [pathname]);
-
   useEffect(() => {
     if (isMobileMenuOpen) {
       lenis?.stop();
@@ -208,6 +201,7 @@ export function Header() {
                     aria-current={active ? "page" : undefined}
                     aria-haspopup="menu"
                     aria-expanded={isOpen}
+                    onClick={() => setOpenDropdown(null)}
                     className={linkClass}
                   >
                     {linkContent}
@@ -216,6 +210,8 @@ export function Header() {
                   {/* Dropdown — pt-3 inside the absolute wrapper keeps the hover
                       hit-area continuous between the trigger and the panel. */}
                   <div
+                    aria-hidden={!isOpen}
+                    {...(!isOpen && { inert: true })}
                     className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 transition-opacity duration-200 ${
                       isOpen
                         ? "visible opacity-100"

@@ -34,8 +34,6 @@
   }
 
   async function submitLead(lead) {
-    console.log("[LEAD]", lead);
-
     var payload = {
       channel: "chat",
       firstName: lead.name,
@@ -92,8 +90,6 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>';
   var ICON_CHEVRON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-  var ICON_SEND =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
 
   /* --------------------------------------------------------------- styles */
   var STYLES = [

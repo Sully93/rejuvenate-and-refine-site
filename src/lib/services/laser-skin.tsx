@@ -2,7 +2,7 @@ import {
   UserRound, PersonStanding, Footprints, Shield, SquareUserRound,
   Infinity, Palette, Clock, Sparkles, Sun, Minus, CircleDot, Waves,
   Feather, Layers, TrendingUp, SlidersHorizontal,
-  Circle, Eraser, X, ShieldCheck, ClipboardCheck, TrendingDown,
+  Circle, Eraser, ShieldCheck, ClipboardCheck, TrendingDown,
   ArrowUpFromLine, ArrowDownToLine, Move,
   Zap, Combine,
   VolumeX, Moon, BatteryLow, ArrowDown, Calendar,

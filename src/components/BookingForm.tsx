@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { CalendarDays, Clock, Phone, X, ExternalLink } from "lucide-react";
 import { useLenis } from "@/components/SmoothScroll";
 

@@ -43,11 +43,66 @@ function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
 }
 
+// Phone validation: keep it loose enough to accept international numbers and
+// common formatting (spaces, dashes, parens, leading +), but reject obvious
+// garbage like "abc". Minimum digit count covers NANP (10) and the shortest
+// realistic international numbers we expect to see. Stricter validation
+// (E.164, regional rules) happens downstream in GHL.
+const MIN_PHONE_DIGITS = 10;
+function isValidPhone(v: unknown): v is string {
+  if (typeof v !== "string") return false;
+  const digits = v.replace(/\D/g, "");
+  return digits.length >= MIN_PHONE_DIGITS;
+}
+
 function resolveChannel(v: unknown): Channel {
   return v === "chat" ? "chat" : "popup";
 }
 
+// In-memory sliding-window rate limiter. NOTE: this is per Worker isolate, so
+// at scale a determined attacker hitting multiple isolates gets effectively
+// `limit × isolate_count` capacity. Treat this as a first line of defense
+// against trivial abuse; durable cross-isolate limiting belongs at the edge
+// (Cloudflare WAF / Rate Limiting binding).
+const RATE_WINDOW_MS = 60_000;
+const RATE_LIMIT_PER_WINDOW = 5;
+const rateBuckets = new Map<string, number[]>();
+
+function clientIp(req: Request): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
+  return req.headers.get("cf-connecting-ip") ?? "unknown";
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const cutoff = now - RATE_WINDOW_MS;
+  const hits = (rateBuckets.get(ip) ?? []).filter((t) => t > cutoff);
+  if (hits.length >= RATE_LIMIT_PER_WINDOW) {
+    rateBuckets.set(ip, hits);
+    return true;
+  }
+  hits.push(now);
+  rateBuckets.set(ip, hits);
+  // Opportunistic cleanup: when the map grows past a soft cap, drop entries
+  // whose newest hit is already outside the window.
+  if (rateBuckets.size > 1000) {
+    for (const [k, v] of rateBuckets) {
+      if (v.length === 0 || v[v.length - 1] <= cutoff) rateBuckets.delete(k);
+    }
+  }
+  return false;
+}
+
 export async function POST(req: Request) {
+  const ip = clientIp(req);
+  if (isRateLimited(ip)) {
+    return NextResponse.json(
+      { error: "Too many submissions. Please try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
   let body: LeadPayload;
   try {
     body = (await req.json()) as LeadPayload;
@@ -68,7 +123,7 @@ async function handlePopup(req: Request, body: LeadPayload) {
   const fieldErrors: string[] = [];
   if (!isNonEmptyString(body.firstName)) fieldErrors.push("firstName");
   if (!isNonEmptyString(body.lastName)) fieldErrors.push("lastName");
-  if (!isNonEmptyString(body.phone)) fieldErrors.push("phone");
+  if (!isValidPhone(body.phone)) fieldErrors.push("phone");
   if (!isNonEmptyString(body.email) || !EMAIL_RE.test(body.email as string)) {
     fieldErrors.push("email");
   }
@@ -198,7 +253,7 @@ async function handlePopup(req: Request, body: LeadPayload) {
 async function handleChat(body: LeadPayload) {
   const fieldErrors: string[] = [];
   if (!isNonEmptyString(body.firstName)) fieldErrors.push("firstName");
-  if (!isNonEmptyString(body.phone)) fieldErrors.push("phone");
+  if (!isValidPhone(body.phone)) fieldErrors.push("phone");
 
   if (fieldErrors.length > 0) {
     return NextResponse.json(

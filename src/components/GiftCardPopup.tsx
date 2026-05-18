@@ -49,7 +49,7 @@ const RECAPTCHA_SITE_KEY =
  *  - Appears 5 seconds after page load.
  *  - Only the X button (and form submit / "No, thank you") dismisses.
  *    Backdrop click and Escape are intentionally inert.
- *  - Suppressed for 7 days after dismiss or successful submit (sessionStorage).
+ *  - Suppressed for 7 days after dismiss or successful submit (localStorage).
  *  - Form submit POSTs to /api/lead, which verifies the reCAPTCHA token with
  *    Google's siteverify endpoint (using RECAPTCHA_SECRET_KEY) before
  *    accepting the lead. Verified leads are currently logged to the server;
@@ -104,7 +104,7 @@ export default function GiftCardPopup() {
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const dismissedAt = Number(sessionStorage.getItem(STORAGE_KEY) || 0);
+    const dismissedAt = Number(localStorage.getItem(STORAGE_KEY) || 0);
     const suppressMs = SUPPRESS_DAYS * 24 * 60 * 60 * 1000;
     if (dismissedAt && Date.now() - dismissedAt < suppressMs) return;
 
@@ -136,7 +136,7 @@ export default function GiftCardPopup() {
     window.history.pushState({ rrGiftCardPopup: true }, "");
 
     const onPopState = () => {
-      sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
+      localStorage.setItem(STORAGE_KEY, String(Date.now()));
       setOpen(false);
       setStep("offer");
       setForm(initialForm);
@@ -162,7 +162,7 @@ export default function GiftCardPopup() {
   }, [open]);
 
   const handleClose = () => {
-    sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
+    localStorage.setItem(STORAGE_KEY, String(Date.now()));
     setOpen(false);
     setStep("offer");
     setForm(initialForm);
@@ -357,7 +357,7 @@ export default function GiftCardPopup() {
         return;
       }
 
-      sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
+      localStorage.setItem(STORAGE_KEY, String(Date.now()));
       // Hand the user a confirmation step inside the same modal instead of
       // dropping them straight back to the page. handleClose (X, back button)
       // resets form + captcha when they dismiss, so we keep those values
@@ -398,7 +398,7 @@ export default function GiftCardPopup() {
           when the iOS soft keyboard opens; vh stays as a fallback. */}
       <div
         className="relative z-10 w-full max-w-[920px] max-h-[94vh] max-h-[94dvh] rounded-2xl bg-[#FDFBF7] shadow-2xl"
-        style={{ fontFamily: "'Jost', sans-serif" }}
+        style={{ fontFamily: "var(--font-jost)" }}
       >
         {/* Close button — sibling of the scrolling region, never scrolls out of view */}
         <button
@@ -429,7 +429,7 @@ export default function GiftCardPopup() {
                 <h2
                   className="mt-4 text-[40px] leading-[1.05] text-[#3D3530] sm:text-[54px]"
                   style={{
-                    fontFamily: "'Cormorant Garamond', serif",
+                    fontFamily: "var(--font-cormorant)",
                     fontWeight: 500,
                   }}
                 >
@@ -474,7 +474,7 @@ export default function GiftCardPopup() {
                   aria-label="$50 off your first visit"
                   className="mt-4 text-[44px] leading-[1.05] text-[#3D3530] sm:text-[58px]"
                   style={{
-                    fontFamily: "'Cormorant Garamond', serif",
+                    fontFamily: "var(--font-cormorant)",
                     fontWeight: 500,
                   }}
                 >
@@ -524,7 +524,7 @@ export default function GiftCardPopup() {
                   <h2
                     className="mt-4 text-[32px] leading-[1.05] text-[#FDFBF7] sm:text-[42px]"
                     style={{
-                      fontFamily: "'Cormorant Garamond', serif",
+                      fontFamily: "var(--font-cormorant)",
                       fontWeight: 400,
                     }}
                   >
