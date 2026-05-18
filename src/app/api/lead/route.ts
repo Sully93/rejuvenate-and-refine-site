@@ -15,7 +15,6 @@ type LeadPayload = {
   firstName?: unknown;
   lastName?: unknown;
   phone?: unknown;
-  birthdate?: unknown;
   email?: unknown;
   consentTransactional?: unknown;
   consentMarketing?: unknown;
@@ -48,7 +47,6 @@ export async function POST(req: Request) {
   if (!isNonEmptyString(body.firstName)) fieldErrors.push("firstName");
   if (!isNonEmptyString(body.lastName)) fieldErrors.push("lastName");
   if (!isNonEmptyString(body.phone)) fieldErrors.push("phone");
-  if (!isNonEmptyString(body.birthdate)) fieldErrors.push("birthdate");
   if (!isNonEmptyString(body.email) || !EMAIL_RE.test(body.email as string)) {
     fieldErrors.push("email");
   }
@@ -137,17 +135,12 @@ export async function POST(req: Request) {
     captchaVerified = true;
   }
 
-  // TODO: replace this block with the GoHighLevel webhook call. The lead
-  // object below is the shape we want to send. Mark consentMarketing as a
-  // GHL tag (e.g. "marketing-opt-in") so segmentation works downstream.
-  // Leads where captchaVerified === false were submitted via the
-  // ad-blocker / firewall bypass and should be reviewed manually before
-  // outreach.
+  // Server-side log: the full lead. Useful for auditing and for replaying
+  // any submission whose GHL hand-off failed.
   console.log("[/api/lead] lead:", {
     firstName: body.firstName,
     lastName: body.lastName,
     phone: body.phone,
-    birthdate: body.birthdate,
     email: body.email,
     consentMarketing: body.consentMarketing === true,
     captchaVerified,
@@ -156,5 +149,109 @@ export async function POST(req: Request) {
     receivedAt: new Date().toISOString(),
   });
 
+  const ghlResult = await submitToGhl({
+    firstName: body.firstName as string,
+    lastName: body.lastName as string,
+    email: body.email as string,
+    phone: body.phone as string,
+    consentTransactional: true,
+    consentMarketing: body.consentMarketing === true,
+    captchaVerified,
+    captchaHostname,
+    submittedAt: new Date().toISOString(),
+  });
+
+  if (!ghlResult.ok) {
+    console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
+    return NextResponse.json(
+      { error: "Could not record your submission. Please try again." },
+      { status: 502 },
+    );
+  }
+
   return NextResponse.json({ ok: true, captchaVerified });
+}
+
+/* ----------------- GoHighLevel hand-off ----------------- */
+
+/**
+ * Forwards a verified lead to the GoHighLevel "Website Lead Magnet Popup"
+ * workflow via its Inbound Webhook trigger. The workflow handles contact
+ * create/update, tagging, and any follow-up automations on the GHL side.
+ *
+ * GHL_WEBHOOK_URL is treated as a credential — never expose it to the
+ * browser. The route handler is a server entry point, so the value stays
+ * server-side by construction.
+ */
+const GHL_REQUEST_TIMEOUT_MS = 10_000;
+
+type GhlSubmitInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  consentTransactional: boolean;
+  consentMarketing: boolean;
+  captchaVerified: boolean;
+  captchaHostname: string | undefined;
+  submittedAt: string;
+};
+
+async function submitToGhl(
+  input: GhlSubmitInput,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const url = process.env.GHL_WEBHOOK_URL;
+  if (!url) {
+    return { ok: false, error: "GHL_WEBHOOK_URL is not configured" };
+  }
+
+  // Tag list mirrors the sample payload that taught GHL the field shape.
+  // Keep this aligned with the "Add Contact Tag" action in the workflow.
+  const tags = ["lead-magnet-popup"];
+  if (input.consentMarketing) tags.push("marketing-opt-in");
+
+  const payload = {
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+    email: input.email.trim(),
+    phone: input.phone.trim(),
+    consentTransactional: input.consentTransactional,
+    consentMarketing: input.consentMarketing,
+    source: "Website Lead Magnet Popup",
+    submittedAt: input.submittedAt,
+    captchaVerified: input.captchaVerified,
+    captchaHostname: input.captchaHostname ?? "",
+    tags,
+  };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    GHL_REQUEST_TIMEOUT_MS,
+  );
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return {
+        ok: false,
+        error: `GHL responded ${res.status}: ${text.slice(0, 500)}`,
+      };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 }

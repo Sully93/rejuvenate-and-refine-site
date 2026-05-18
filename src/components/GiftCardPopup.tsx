@@ -35,10 +35,11 @@ const RECAPTCHA_SITE_KEY =
 /**
  * GiftCardPopup: $50-off new-patient offer modal for Rejuvenate & Refine.
  *
- * Two steps inside the same modal shell:
- *   step "offer" — $50 off marketing face with "Claim Here" CTA. Cream card.
- *   step "form"  — espresso-on-cream lead capture: name, phone, birthdate,
- *                  email, transactional + marketing consents, reCAPTCHA, CTA.
+ * Three steps inside the same modal shell:
+ *   step "offer"   — $50 off marketing face with "Claim Here" CTA. Cream card.
+ *   step "form"    — espresso-on-cream lead capture: name, phone, email,
+ *                    transactional + marketing consents, reCAPTCHA, CTA.
+ *   step "success" — cream confirmation card shown after a successful submit.
  *
  * Layouts:
  *  - Desktop (md+): photo on the right, content on the left.
@@ -69,13 +70,12 @@ const STORAGE_KEY = "rr_giftcard_popup_dismissed_at";
 const SUPPRESS_DAYS = 7;
 const DELAY_MS = 5000;
 
-type Step = "offer" | "form";
+type Step = "offer" | "form" | "success";
 
 type FormState = {
   firstName: string;
   lastName: string;
   phone: string;
-  birthdate: string;
   email: string;
   consentTransactional: boolean;
   consentMarketing: boolean;
@@ -85,7 +85,6 @@ const initialForm: FormState = {
   firstName: "",
   lastName: "",
   phone: "",
-  birthdate: "",
   email: "",
   consentTransactional: false,
   consentMarketing: false,
@@ -327,7 +326,6 @@ export default function GiftCardPopup() {
     form.firstName.trim() &&
     form.lastName.trim() &&
     form.phone.trim() &&
-    form.birthdate.trim() &&
     /^\S+@\S+\.\S+$/.test(form.email) &&
     form.consentTransactional &&
     (!!captchaToken || captchaBlocked);
@@ -360,10 +358,13 @@ export default function GiftCardPopup() {
       }
 
       sessionStorage.setItem(STORAGE_KEY, String(Date.now()));
-      setOpen(false);
+      // Hand the user a confirmation step inside the same modal instead of
+      // dropping them straight back to the page. handleClose (X, back button)
+      // resets form + captcha when they dismiss, so we keep those values
+      // around here in case the user reopens dev tools to retry.
       setForm(initialForm);
       resetCaptcha();
-      setStep("offer");
+      setStep("success");
       setSubmitting(false);
     } catch (err) {
       console.error("[GiftCardPopup] submit failed:", err);
@@ -419,7 +420,51 @@ export default function GiftCardPopup() {
           {/* Two-column layout (desktop) / stacked (mobile) */}
           <div className="grid grid-cols-1 md:grid-cols-[1.35fr_1fr]">
             {/* ===== CONTENT COLUMN (step-dependent) ===== */}
-            {step === "offer" ? (
+            {step === "success" ? (
+              <div className="order-2 flex flex-col px-6 py-10 sm:px-12 sm:py-14 md:order-1 md:justify-center">
+                <p className="text-[10.5px] tracking-[0.42em] uppercase text-[#B08D57]">
+                  Confirmed
+                </p>
+
+                <h2
+                  className="mt-4 text-[40px] leading-[1.05] text-[#3D3530] sm:text-[54px]"
+                  style={{
+                    fontFamily: "'Cormorant Garamond', serif",
+                    fontWeight: 500,
+                  }}
+                >
+                  <span aria-hidden="true" className="mr-2 inline-block">
+                    {"\u{1F60A}"}
+                  </span>
+                  <span className="italic" style={{ fontWeight: 400 }}>
+                    Thank you.
+                  </span>
+                </h2>
+
+                <p className="mt-5 max-w-md text-[14px] leading-relaxed text-[#3D3530]/75">
+                  We&apos;ve received your information and a member of our team
+                  will reach out shortly with the details.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="mt-7 inline-flex w-full items-center justify-center rounded-full border border-[#B08D57] bg-[#B08D57] py-3.5 text-[12px] tracking-[0.24em] uppercase text-[#FDFBF7] transition-colors hover:bg-[#3D3530] hover:border-[#3D3530] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08D57] sm:w-auto sm:self-start sm:px-12"
+                >
+                  Close
+                </button>
+
+                <p className="mt-8 text-[12px] italic text-[#3D3530]/65">
+                  Questions in the meantime? Call us at{" "}
+                  <a
+                    href="tel:+14693970434"
+                    className="not-italic font-medium tracking-[0.06em] text-[#3D3530] hover:text-[#B08D57]"
+                  >
+                    (469) 397-0434
+                  </a>
+                </p>
+              </div>
+            ) : step === "offer" ? (
               <div className="order-2 flex flex-col px-6 py-10 sm:px-12 sm:py-14 md:order-1 md:justify-center">
                 <p className="text-[10.5px] tracking-[0.42em] uppercase text-[#B08D57]">
                   New Patient Offer
@@ -526,26 +571,14 @@ export default function GiftCardPopup() {
                       required
                     />
                     <DarkField
-                      placeholder="Birthdate*"
-                      value={form.birthdate}
-                      onChange={(v) => update("birthdate", v)}
-                      onFocus={(e) => (e.currentTarget.type = "date")}
-                      onBlur={(e) => {
-                        if (!e.currentTarget.value)
-                          e.currentTarget.type = "text";
-                      }}
+                      placeholder="Email Address*"
+                      type="email"
+                      value={form.email}
+                      onChange={(v) => update("email", v)}
+                      autoComplete="email"
                       required
                     />
                   </div>
-
-                  <DarkField
-                    placeholder="Email Address*"
-                    type="email"
-                    value={form.email}
-                    onChange={(v) => update("email", v)}
-                    autoComplete="email"
-                    required
-                  />
 
                   <label className="flex items-start gap-3 pt-2 text-[11px] leading-snug text-[#FDFBF7]/80">
                     <input
@@ -675,8 +708,6 @@ type DarkFieldProps = {
   type?: string;
   required?: boolean;
   autoComplete?: string;
-  onFocus?: React.FocusEventHandler<HTMLInputElement>;
-  onBlur?: React.FocusEventHandler<HTMLInputElement>;
 };
 
 function DarkField({
@@ -686,8 +717,6 @@ function DarkField({
   type = "text",
   required,
   autoComplete,
-  onFocus,
-  onBlur,
 }: DarkFieldProps) {
   return (
     <input
@@ -697,8 +726,6 @@ function DarkField({
       required={required}
       autoComplete={autoComplete}
       onChange={(e) => onChange(e.target.value)}
-      onFocus={onFocus}
-      onBlur={onBlur}
       aria-label={placeholder.replace(/\*$/, "")}
       className="w-full rounded-sm border border-[#FDFBF7]/15 bg-[#FDFBF7] px-3.5 py-3 text-[13px] text-[#3D3530] placeholder:text-[#B08D57]/85 outline-none transition focus:border-[#B08D57] focus:ring-2 focus:ring-[#B08D57]/30"
     />
