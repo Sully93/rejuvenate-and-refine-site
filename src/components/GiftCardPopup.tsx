@@ -46,10 +46,14 @@ const RECAPTCHA_SITE_KEY =
  *  - Mobile: photo as a banner on top, content below.
  *
  * Behavior:
- *  - Appears 5 seconds after page load.
+ *  - Appears 5 seconds after the component first mounts (i.e. on any full
+ *    page load: hard refresh, new tab, or direct URL entry). Does NOT
+ *    re-appear on client-side route changes within the same session — the
+ *    component lives in layout.tsx and stays mounted as the user navigates,
+ *    so the 5-second timer only fires once per session. Dismissing it
+ *    keeps it dismissed until the next refresh.
  *  - Only the X button (and form submit / "No, thank you") dismisses.
  *    Backdrop click and Escape are intentionally inert.
- *  - Suppressed for 7 days after dismiss or successful submit (localStorage).
  *  - Form submit POSTs to /api/lead, which verifies the reCAPTCHA token with
  *    Google's siteverify endpoint (using RECAPTCHA_SECRET_KEY) before
  *    accepting the lead. Verified leads are currently logged to the server;
@@ -66,8 +70,6 @@ const RECAPTCHA_SITE_KEY =
  *  - /images/spaceDR.webp (right-side photo — Dr. Robledo consultation).
  */
 
-const STORAGE_KEY = "rr_giftcard_popup_dismissed_at";
-const SUPPRESS_DAYS = 7;
 const DELAY_MS = 5000;
 
 type Step = "offer" | "form" | "success";
@@ -103,11 +105,12 @@ export default function GiftCardPopup() {
   const captchaWidgetIdRef = useRef<number | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
+  // Arm the 5-second open timer once when the component first mounts. The
+  // popup is mounted in app/layout.tsx and stays alive across client-side
+  // navigation, so this effect fires once per browser session (or once per
+  // hard refresh). After dismissal there is no re-arm — the next view of
+  // the popup requires a refresh.
   useEffect(() => {
-    const dismissedAt = Number(localStorage.getItem(STORAGE_KEY) || 0);
-    const suppressMs = SUPPRESS_DAYS * 24 * 60 * 60 * 1000;
-    if (dismissedAt && Date.now() - dismissedAt < suppressMs) return;
-
     const t = window.setTimeout(() => setOpen(true), DELAY_MS);
     return () => window.clearTimeout(t);
   }, []);
@@ -136,7 +139,6 @@ export default function GiftCardPopup() {
     window.history.pushState({ rrGiftCardPopup: true }, "");
 
     const onPopState = () => {
-      localStorage.setItem(STORAGE_KEY, String(Date.now()));
       setOpen(false);
       setStep("offer");
       setForm(initialForm);
@@ -162,7 +164,6 @@ export default function GiftCardPopup() {
   }, [open]);
 
   const handleClose = () => {
-    localStorage.setItem(STORAGE_KEY, String(Date.now()));
     setOpen(false);
     setStep("offer");
     setForm(initialForm);
@@ -357,7 +358,6 @@ export default function GiftCardPopup() {
         return;
       }
 
-      localStorage.setItem(STORAGE_KEY, String(Date.now()));
       // Hand the user a confirmation step inside the same modal instead of
       // dropping them straight back to the page. handleClose (X, back button)
       // resets form + captcha when they dismiss, so we keep those values

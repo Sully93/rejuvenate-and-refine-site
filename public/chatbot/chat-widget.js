@@ -396,7 +396,7 @@
     var nameInput = el("input");
     nameInput.type = "text";
     nameInput.autocomplete = "name";
-    nameInput.placeholder = "Jane Doe";
+    nameInput.placeholder = "Your Name";
     nameField.appendChild(nameInput);
     form.appendChild(nameField);
 
