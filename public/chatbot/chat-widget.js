@@ -14,26 +14,60 @@
   var CONFIG_URL = "/chatbot/chat-config.json";
 
   /* ----------------------------------------------------------------------
-   * submitLead — GoHighLevel-ready placeholder.
-   * Logs to the console for now. When the GHL account is ready, uncomment
-   * the fetch block below and set GHL_API_KEY.
+   * submitLead — POSTs the chat lead to the same /api/lead endpoint the
+   * gift-card popup uses. Discriminates on channel:"chat" so the server
+   * skips email + captcha validation and tags the GHL contact appropriately.
+   *
+   * Fire-and-forget on the caller side: this returns a Promise, but the chat
+   * UX never awaits it. One retry on transport failure or 5xx after 500 ms.
+   * Client (4xx) errors are not retried — they will not get better on retry.
+   * After the retry, a warning is logged and the promise resolves; the chat
+   * continues unaffected.
    * -------------------------------------------------------------------- */
+  var LEAD_ENDPOINT = "/api/lead";
+  var LEAD_RETRY_DELAY_MS = 500;
+
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
+  }
+
   async function submitLead(lead) {
     console.log("[LEAD]", lead);
-    // TODO: uncomment when GHL account is ready:
-    // var GHL_API_KEY = "";
-    // await fetch("https://services.leadconnectorhq.com/contacts/", {
-    //   method: "POST",
-    //   headers: {
-    //     Authorization: "Bearer " + GHL_API_KEY,
-    //     "Content-Type": "application/json",
-    //   },
-    //   body: JSON.stringify({
-    //     firstName: lead.name,
-    //     phone: lead.phone,
-    //     tags: lead.tags && lead.tags.length ? lead.tags : ["website-chat"],
-    //   }),
-    // });
+
+    var payload = {
+      channel: "chat",
+      firstName: lead.name,
+      phone: lead.phone,
+      interest: lead.interest || "",
+      note: lead.note || "",
+      tags: lead.tags && lead.tags.length ? lead.tags.slice() : ["website-chat"],
+    };
+
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      try {
+        var res = await fetch(LEAD_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) return;
+        if (res.status < 500) {
+          console.warn(
+            "[chatbot] /api/lead rejected lead (status " +
+              res.status +
+              "), not retrying",
+          );
+          return;
+        }
+        // 5xx → fall through to retry
+      } catch (err) {
+        console.warn("[chatbot] /api/lead network error:", err);
+      }
+      if (attempt < 2) await sleep(LEAD_RETRY_DELAY_MS);
+    }
+    console.warn("[chatbot] /api/lead failed after retry; lead not delivered");
   }
 
   /* ---------------------------------------------------------------- state */

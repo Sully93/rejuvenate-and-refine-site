@@ -58,47 +58,41 @@ To add a service, add a `svc-…` node and a matching `faq-…` node, then add a
 `goto` button to the relevant `cat-…` node. To change a description or FAQ,
 edit it in place — no code changes needed.
 
-## Connecting GoHighLevel (when ready)
+## GoHighLevel integration
 
-Right now `submitLead()` in `chat-widget.js` just logs to the browser
-console (`[LEAD] …`). It is called twice:
+`submitLead()` in `chat-widget.js` POSTs to `/api/lead` with
+`channel: "chat"`. The Next.js route handler validates the payload
+(firstName + phone required; no email, no captcha for chat) and forwards
+the lead to the same GHL Inbound Webhook the gift-card popup uses
+(`GHL_WEBHOOK_URL` in `.env.local`). One workflow handles both channels.
 
-1. When the visitor submits the lead form (Name + Phone + Interest).
-2. Again whenever they send a note via "Talk to someone" or
-   "Book a consultation" — with an extra tag (`website-chat` or
-   `wants-to-book`) and the `note` text.
+The function is called twice during a chat:
 
-To send leads to GoHighLevel, open `chat-widget.js`, find `submitLead`, set
-`GHL_API_KEY`, and uncomment the `fetch` block:
+1. When the visitor submits the lead form (Name + Phone + Interest) — the
+   contact is created in GHL.
+2. Whenever the visitor sends a note via "Talk to someone" or
+   "Book a consultation" — the same contact is updated and the note is
+   forwarded with the conversation-specific tag (`website-chat` or
+   `wants-to-book`).
 
-```js
-async function submitLead(lead) {
-  console.log('[LEAD]', lead);
-  var GHL_API_KEY = "YOUR_KEY_HERE";
-  await fetch("https://services.leadconnectorhq.com/contacts/", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + GHL_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      firstName: lead.name,
-      phone: lead.phone,
-      tags: lead.tags && lead.tags.length ? lead.tags : ["website-chat"],
-    }),
-  });
-}
-```
+The submission is **fire-and-forget** on the chat UX. If the server is
+unreachable or returns a 5xx, the widget retries once after 500 ms; on a
+client error (4xx) it does not retry. Either way the chat continues — the
+visitor never sees a network error.
 
-The `lead` object passed in looks like:
+The `lead` object passed to `submitLead()` looks like:
 
 ```js
 { name, phone, interest, note?, tags: [...] }
 ```
 
-> Note: exposing a GHL API key in client-side JS is fine for a simple
-> contact-create scope, but for anything sensitive, proxy the request
-> through a small serverless endpoint instead.
+`name` becomes `firstName` in the GHL contact. GHL contacts are deduped by
+phone, so the second submission (the note) updates the same record rather
+than creating a duplicate.
+
+> The webhook URL lives server-side in `.env.local` and is never exposed to
+> the browser. Switching the chat to a different GHL location is just a
+> matter of updating that one env var; nothing in this widget changes.
 
 ## Behavior notes
 
