@@ -16,7 +16,7 @@ export default function BlogPost() {
           <h1 className="font-serif text-statement font-normal tracking-tight text-warm-dark text-balance">
             Why the Scale Is the Worst Way to Measure Your Body (And What Actually Matters)
           </h1>
-          <ArticleByline dateLabel="Published April 2026 · Updated May 2026" />
+          <ArticleByline dateLabel="Published May 6, 2026 · Updated May 22, 2026" />
         </div>
       </div>
 

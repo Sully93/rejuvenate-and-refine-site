@@ -12,8 +12,8 @@ const article: ArticleMeta = {
   headline: "Your Face Doesn't Age Evenly, and Most Treatments Miss the Point",
   description: DESCRIPTION,
   image: "/images/blog 1.webp",
-  datePublished: "2026-04-15",
-  dateModified: "2026-05-15",
+  datePublished: "2026-04-08",
+  dateModified: "2026-05-12",
   path: PATH,
 };
 

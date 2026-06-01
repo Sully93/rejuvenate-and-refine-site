@@ -16,7 +16,7 @@ export default function BlogPost() {
           <h1 className="font-serif text-statement font-normal tracking-tight text-warm-dark text-balance">
             What Starts Declining in Your 30s That Nobody Warns You About
           </h1>
-          <ArticleByline dateLabel="Published April 2026 · Updated May 2026" />
+          <ArticleByline dateLabel="Published May 20, 2026 · Updated May 28, 2026" />
         </div>
       </div>
 

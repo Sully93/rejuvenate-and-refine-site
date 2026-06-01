@@ -12,8 +12,8 @@ const article: ArticleMeta = {
   headline: "Why the Scale Is the Worst Way to Measure Your Body",
   description: DESCRIPTION,
   image: "/images/blog 3.webp",
-  datePublished: "2026-04-15",
-  dateModified: "2026-05-15",
+  datePublished: "2026-05-06",
+  dateModified: "2026-05-22",
   path: PATH,
 };
 

@@ -12,8 +12,8 @@ const article: ArticleMeta = {
   headline: "What Starts Declining in Your 30s That Nobody Warns You About",
   description: DESCRIPTION,
   image: "/images/blog 4.webp",
-  datePublished: "2026-04-15",
-  dateModified: "2026-05-15",
+  datePublished: "2026-05-20",
+  dateModified: "2026-05-28",
   path: PATH,
 };
 

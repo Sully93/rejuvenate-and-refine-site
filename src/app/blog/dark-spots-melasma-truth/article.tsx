@@ -16,7 +16,7 @@ export default function BlogPost() {
           <h1 className="font-serif text-statement font-normal tracking-tight text-warm-dark text-balance">
             Why Your Dark Spots Keep Coming Back (The Melasma Truth Most Patients Never Hear)
           </h1>
-          <ArticleByline dateLabel="Published April 2026 · Updated May 2026" />
+          <ArticleByline dateLabel="Published April 22, 2026 · Updated May 20, 2026" />
         </div>
       </div>
 

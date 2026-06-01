@@ -30,8 +30,9 @@ export const SITE = {
   telephone: { display: "(469) 397-0434", e164: "+14693970434" },
   email: "info@rejuvenateandrefine.com",
   priceRange: "$$$",
-  // Default share image. TODO: replace with a purpose-built 1200×630 card.
-  ogImage: "/images/hero.jpg",
+  // Default social share image — a 1200×630 crop of hero.jpg (the chosen
+  // image), optimized for link previews. Swap for a branded card later if desired.
+  ogImage: "/images/og-default.jpg",
   // TODO(client): confirm these handles are correct before relying on sameAs.
   sameAs: [
     "https://www.facebook.com/rejuvenateandrefinemedspa",
