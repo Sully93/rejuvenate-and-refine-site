@@ -251,15 +251,22 @@ export default function HomePage() {
                 Find us in Prosper.
               </h2>
               <p className="font-sans text-body text-warm-dark/70 leading-relaxed mb-6">
-                Easy to reach, with plenty of parking so your visit starts
-                stress-free.
+                Easy to reach from Prosper, Celina, Frisco, McKinney, and
+                Aubrey, with plenty of parking so your visit starts stress-free.
               </p>
               <address className="not-italic font-sans text-body text-warm-dark/80 leading-relaxed mb-6 space-y-1">
                 <p className="font-medium text-warm-dark">
-                  2120 Prairie Dr Suite 402
+                  2120 Prairie Drive, Suite 402
                 </p>
                 <p>Prosper, TX 75078</p>
-                <p>United States</p>
+                <p>
+                  <a
+                    href="tel:+14693970434"
+                    className="text-brass hover:text-brass-dark transition-colors"
+                  >
+                    (469) 397-0434
+                  </a>
+                </p>
               </address>
               <Link
                 href="https://maps.google.com/?q=2120+Prairie+Dr+Suite+402+Prosper+TX+75078"
@@ -406,8 +413,9 @@ function CinematicHero() {
             The most natural version of you.
           </h1>
           <p className="mx-auto my-5 md:my-6 max-w-xl font-sans text-[clamp(0.875rem,2.5vw+0.375rem,1.125rem)] text-warm-dark/75 leading-relaxed">
-            A surgeon-led med spa where every treatment plan is personally
-            overseen by Dr. Rosemarie Robledo.
+            A surgeon-led med spa in Prosper, TX, serving North Texas from
+            Frisco to Celina. Every treatment plan is personally overseen by
+            Dr. Rosemarie Robledo.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <button

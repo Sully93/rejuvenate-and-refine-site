@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
+import { ArticleByline, RelatedTreatments } from "@/components/ui/blog-extras";
 
 export default function BlogPost() {
   return (
@@ -15,6 +16,7 @@ export default function BlogPost() {
           <h1 className="font-serif text-statement font-normal tracking-tight text-warm-dark text-balance">
             Why the Scale Is the Worst Way to Measure Your Body (And What Actually Matters)
           </h1>
+          <ArticleByline dateLabel="Published April 2026 · Updated May 2026" />
         </div>
       </div>
 
@@ -220,6 +222,14 @@ export default function BlogPost() {
 
         </div>
       </article>
+
+      <RelatedTreatments
+        items={[
+          { label: "Medical Weight Loss (GLP-1)", href: "/services/medical-weight-loss" },
+          { label: "RF Body Contouring", href: "/services/rf-body-contouring" },
+          { label: "IV Therapy & NAD+", href: "/services/iv-therapy" },
+        ]}
+      />
 
       {/* Booking CTA */}
       <div className="bg-linen pt-16 md:pt-20">

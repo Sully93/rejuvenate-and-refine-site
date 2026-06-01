@@ -147,18 +147,24 @@ const sections = [
   {
     id: "laser",
     title: "Smooth & Renew",
+    intro:
+      "Laser and energy-based treatments are only as good as the hands choosing the settings. Every device here is selected for your specific skin type and concern — safe across all Fitzpatrick types, including skin of color — and calibrated by a physician who understands the tissue underneath, not just the surface.",
     bg: "bg-cream",
     cards: laserSkin,
   },
   {
     id: "injectables",
     title: "Soften & Lift",
+    intro:
+      "Injectables are where restraint matters most. Dr. Robledo’s surgical training means conservative dosing, anatomic precision, and a willingness to say “you don’t need that yet.” The goal is a face that still moves like yours — softened, never frozen or overfilled.",
     bg: "bg-linen",
     cards: injectables,
   },
   {
     id: "wellness",
     title: "Strengthen & Rebalance",
+    intro:
+      "Looking well starts with being well. This category treats the systems behind how you feel and how you age — hormones, metabolism, recovery, and nutrition — all physician-supervised and guided by your labs, never a one-size protocol.",
     bg: "bg-cream",
     cards: wellness,
   },
@@ -177,12 +183,60 @@ export default function ServicesPage() {
         overlayOpacity={55}
       />
 
+      {/* Intro — positioning + how the catalog is organized */}
+      <section className="bg-linen">
+        <div className="mx-auto max-w-[48rem] px-6 py-16 md:py-20">
+          <p className="label mb-4">Surgeon-led care</p>
+          <h2 className="font-serif text-section font-normal text-warm-dark mb-6">
+            Practiced like surgery, never sold like retail.
+          </h2>
+          <div className="font-sans text-body text-warm-dark/75 leading-relaxed space-y-5">
+            <p>
+              Every treatment at Rejuvenate &amp; Refine begins with the same
+              premise: aesthetic medicine should be practiced with surgical
+              standards. Dr. Rosemarie Robledo, a double board-certified trauma
+              surgeon, personally oversees every plan — so the question is never
+              what we can sell you, but what will actually work for your skin,
+              your body, and your goals.
+            </p>
+            <p>
+              Our services are organized around three outcomes.{" "}
+              <strong className="font-medium text-warm-dark">
+                Smooth &amp; Renew
+              </strong>{" "}
+              covers the laser and skin treatments that correct tone, texture,
+              and surface concerns.{" "}
+              <strong className="font-medium text-warm-dark">
+                Soften &amp; Lift
+              </strong>{" "}
+              is our injectable and regenerative work — neuromodulators, fillers,
+              and PRP/PRF — placed with surgical restraint.{" "}
+              <strong className="font-medium text-warm-dark">
+                Strengthen &amp; Rebalance
+              </strong>{" "}
+              addresses what happens beneath the surface: hormones, weight, IV
+              therapy, and wellness.
+            </p>
+            <p>
+              We care for patients across North Texas — Prosper, Celina, Frisco,
+              McKinney, Aubrey, and the surrounding Collin County communities.
+              Wherever you start, you start with a consultation, not a sales
+              pitch.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {sections.map((section) => {
         const [featured, ...rest] = section.cards;
         return (
           <section key={section.id} id={section.id} className={section.bg}>
             <div className="mx-auto max-w-[75rem] px-6 py-16 md:py-20">
               <SectionHeading title={section.title} centered={false} />
+
+              <p className="mt-6 max-w-3xl font-sans text-body text-warm-dark/70 leading-relaxed">
+                {section.intro}
+              </p>
 
               {/* Featured card */}
               <div className="mt-10 mb-8">
@@ -240,6 +294,37 @@ export default function ServicesPage() {
                 A physician&apos;s visual screening included at consultation, at no cost.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Not sure where to start? — catches the "med spa consultation Prosper" long-tail */}
+      <section className="bg-linen">
+        <div className="mx-auto max-w-[48rem] px-6 py-16 md:py-20 text-center">
+          <h2 className="font-serif text-section font-normal text-warm-dark mb-5">
+            Not sure where to start?
+          </h2>
+          <p className="font-sans text-body text-warm-dark/75 leading-relaxed mb-8">
+            You don’t have to diagnose yourself. Every patient begins with a
+            comprehensive consultation in Prosper, where Dr. Robledo evaluates
+            your skin and goals as a whole and builds a plan around what will
+            actually make a difference. The consultation fee is credited toward
+            your treatment.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => window.blvd?.openBookingWidget()}
+              className="inline-flex items-center justify-center rounded-full bg-brass px-7 py-3 font-sans text-sm font-medium tracking-wider uppercase text-cream hover:bg-brass-dark transition-colors"
+            >
+              Book a Consultation
+            </button>
+            <a
+              href="tel:+14693970434"
+              className="inline-flex items-center justify-center rounded-full border border-warm-dark/25 px-7 py-3 font-sans text-sm font-medium tracking-wider uppercase text-warm-dark hover:bg-warm-dark/5 transition-colors"
+            >
+              Call (469) 397-0434
+            </a>
           </div>
         </div>
       </section>

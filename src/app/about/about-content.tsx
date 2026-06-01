@@ -112,7 +112,7 @@ export default function AboutPage() {
       <PageHero
         label="About"
         title="The practice behind the work."
-        subtitle="Board-certified surgeon. Aesthetic medicine specialist. Every plan is hers."
+        subtitle="Board-certified surgeon and aesthetic medicine specialist in Prosper, TX. Every plan is hers."
         imageUrl="/images/IVTherapy.webp"
         imagePosition="center 45%"
         size="medium"
@@ -162,6 +162,13 @@ export default function AboutPage() {
                 <p className="font-sans text-eyebrow font-medium uppercase tracking-widest text-warm-dark/50 mb-3">
                   Credentials
                 </p>
+                {/*
+                  TODO(client): For YMYL/E-E-A-T credibility, replace the
+                  generic items below with specifics once confirmed by Dr.
+                  Robledo — the actual board name(s) (e.g. "Board Certified,
+                  American Board of Surgery"), medical school, residency, and
+                  trauma fellowship. Do NOT invent these.
+                */}
                 <ul className="space-y-2">
                   {[
                     "Double Board-Certified Trauma Surgeon",
@@ -292,6 +299,45 @@ export default function AboutPage() {
                 },
               ]}
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Why Prosper */}
+      <section className="bg-cream">
+        <div className="mx-auto max-w-[75rem] px-6 py-16 md:py-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+              <p className="label mb-3">Why Prosper</p>
+              <h2 className="font-serif text-section font-normal text-warm-dark mb-6">
+                Built for North Texas.
+              </h2>
+              <div className="space-y-4 font-sans text-base text-warm-dark/70 leading-relaxed">
+                <p>
+                  Prosper and the surrounding Collin County communities —
+                  Celina, Frisco, McKinney, and Aubrey — are among the
+                  fastest-growing in Texas, full of families who expect a higher
+                  standard of care close to home. Rejuvenate &amp; Refine was
+                  built to meet that standard without the drive into Dallas.
+                </p>
+                <p>
+                  Surgical-grade safety, honest guidance, and a calm, private
+                  setting — minutes from where you live. You&apos;ll find us at
+                  2120 Prairie Drive, Suite 402, with easy parking and a team
+                  that takes the time to get it right.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-md overflow-hidden bg-linen aspect-[4/3]">
+              <iframe
+                title="Rejuvenate and Refine location in Prosper, TX"
+                src="https://www.google.com/maps?q=2120+Prairie+Dr+Suite+402+Prosper+TX+75078&output=embed"
+                className="w-full h-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
           </div>
         </div>
       </section>

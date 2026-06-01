@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
+import { ArticleByline, RelatedTreatments } from "@/components/ui/blog-extras";
 
 export default function BlogPost() {
   return (
@@ -15,6 +16,7 @@ export default function BlogPost() {
           <h1 className="font-serif text-statement font-normal tracking-tight text-warm-dark text-balance">
             Your Face Doesn&apos;t Age Evenly, and Most Treatments Miss the Point
           </h1>
+          <ArticleByline dateLabel="Published April 2026 · Updated May 2026" />
         </div>
       </div>
 
@@ -195,6 +197,14 @@ export default function BlogPost() {
 
         </div>
       </article>
+
+      <RelatedTreatments
+        items={[
+          { label: "Neuromodulators (Botox, Letybo, Dysport)", href: "/services/neuromodulators" },
+          { label: "Dermal Fillers", href: "/services/dermal-fillers" },
+          { label: "RF Microneedling (Silfirm X)", href: "/services/rf-microneedling" },
+        ]}
+      />
 
       {/* Booking CTA */}
       <div className="bg-linen pt-16 md:pt-20">

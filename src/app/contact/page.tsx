@@ -46,7 +46,7 @@ export default function ContactPage() {
                   <div>
                     <p className="font-sans text-sm font-medium text-warm-dark mb-1">Address</p>
                     <p className="font-sans text-sm text-warm-dark/70 leading-relaxed">
-                      2120 Prairie Drive Ste 402<br />
+                      2120 Prairie Drive, Suite 402<br />
                       Prosper, TX 75078
                     </p>
                     <a
@@ -111,6 +111,68 @@ export default function ContactPage() {
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* What to expect + directions */}
+      <section className="bg-linen">
+        <div className="mx-auto max-w-[75rem] px-6 py-16 md:py-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+              <p className="label mb-3">Your first visit</p>
+              <h2 className="font-serif text-section font-normal text-warm-dark mb-6">
+                What to expect
+              </h2>
+              <div className="space-y-4 font-sans text-base text-warm-dark/70 leading-relaxed">
+                <p>
+                  Every new patient begins with a comprehensive consultation —
+                  not a sales pitch. Dr. Robledo reviews your goals, evaluates
+                  your skin and concerns as a whole, and builds a plan around
+                  what will actually make a difference. The consultation fee is
+                  credited toward your treatment when you move forward.
+                </p>
+                <p>
+                  We&apos;re in Suite 402, with easy, free parking right outside
+                  the entrance. Come as you are — if you can, arrive with clean
+                  skin and no makeup so we can assess clearly. Bring a list of
+                  any medications or past treatments, and any questions you want
+                  answered. You&apos;ll never feel rushed.
+                </p>
+              </div>
+            </div>
+            <div>
+              <p className="label mb-3">Getting here</p>
+              <h2 className="font-serif text-section font-normal text-warm-dark mb-6">
+                Directions
+              </h2>
+              <div className="space-y-4 font-sans text-base text-warm-dark/70 leading-relaxed">
+                <p>
+                  <strong className="font-medium text-warm-dark">
+                    From Frisco:
+                  </strong>{" "}
+                  Head north on the Dallas North Tollway or Preston Road — we&apos;re
+                  about 15 minutes north in Prosper.
+                </p>
+                <p>
+                  <strong className="font-medium text-warm-dark">
+                    From McKinney:
+                  </strong>{" "}
+                  Take US-380 west toward Prosper, roughly a 20-minute drive.
+                </p>
+                <p>
+                  <strong className="font-medium text-warm-dark">
+                    From Celina:
+                  </strong>{" "}
+                  Head south on Preston Road — we&apos;re only about 10 minutes
+                  away.
+                </p>
+                <p>
+                  Also serving Aubrey, Windsong Ranch, Light Farms, and the
+                  surrounding Collin County communities.
+                </p>
+              </div>
             </div>
           </div>
         </div>

@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Sibling git worktrees carry their own build output (.worktrees/*/.next).
+    // The ".next/**" pattern only matches the top level, so ignore nested
+    // worktree builds explicitly — otherwise eslint lints generated vendor JS
+    // and reports thousands of false errors.
+    ".worktrees/**",
   ]),
 ]);
 

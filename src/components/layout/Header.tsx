@@ -3,7 +3,7 @@
 import { Fragment, useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useLenis } from "@/components/SmoothScroll";
@@ -268,8 +268,18 @@ export function Header() {
             })}
           </div>
 
-          {/* CTA Button */}
-          <div className="hidden lg:block lg:justify-self-end">
+          {/* Phone + CTA */}
+          <div className="hidden lg:flex items-center gap-5 lg:justify-self-end">
+            <a
+              href="tel:+14693970434"
+              className={`inline-flex items-center gap-1.5 text-sm font-medium tracking-wide transition-colors duration-500 hover:text-brass ${
+                isScrolled ? "text-warm-dark" : transparentTextClass
+              }`}
+              aria-label="Call Rejuvenate & Refine at (469) 397-0434"
+            >
+              <Phone aria-hidden="true" className="h-4 w-4" />
+              (469) 397-0434
+            </a>
             <Button
               asChild
               size="xl"
@@ -408,6 +418,14 @@ export function Header() {
               </div>
             );
           })}
+          <a
+            href="tel:+14693970434"
+            className="flex items-center gap-2 min-h-[2.75rem] py-3 text-base text-warm-dark transition-colors hover:text-brass-label"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <Phone aria-hidden="true" className="h-4 w-4" />
+            (469) 397-0434
+          </a>
           <Button
             asChild
             size="xl"

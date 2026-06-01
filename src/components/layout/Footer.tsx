@@ -52,11 +52,19 @@ export function Footer() {
       companySubtitle=""
       address={
         <>
-          2120 Prairie Drive Ste 402
+          2120 Prairie Drive, Suite 402
           <br />
           Prosper, TX 75078
+          <br />
+          <a
+            href="tel:+14693970434"
+            className="text-cream/70 hover:text-brass transition-colors"
+          >
+            (469) 397-0434
+          </a>
         </>
       }
+      description="Serving Prosper, Celina, Frisco, McKinney, Aubrey, and the surrounding Collin County communities."
       usefulLinks={usefulLinks}
       socialLinks={socialLinks}
       hours={hours}
