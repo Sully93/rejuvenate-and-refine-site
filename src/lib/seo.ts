@@ -11,8 +11,9 @@ import type { ServiceData } from "@/lib/service-types";
 
 export const SITE = {
   name: "Rejuvenate & Refine",
-  // Confirm the production domain before launch (no trailing slash, no www).
-  url: "https://rejuvenateandrefine.com",
+  // Production domain (confirmed). Canonical/OG/sitemap/schema all derive from
+  // this — it must match the served domain exactly, including the www host.
+  url: "https://www.rejuvenateandrefine.com",
   description:
     "Surgeon-led med spa in Prosper, TX. Dr. Robledo personally oversees every treatment — Botox, lasers, RF microneedling, IV therapy, and wellness.",
   // Canonical NAP — use this exact format in every citation (fixes the
