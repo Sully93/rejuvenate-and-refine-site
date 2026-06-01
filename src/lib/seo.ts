@@ -210,8 +210,10 @@ export function buildMetadata(opts: {
 // JSON-LD builders. Each returns a plain object rendered via <JsonLd>.
 // ---------------------------------------------------------------------------
 
-export function localBusinessJsonLd() {
-  return {
+export function localBusinessJsonLd(
+  services?: { name: string; slug: string }[],
+) {
+  const node: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": ["MedicalBusiness", "LocalBusiness"],
     "@id": BUSINESS_ID,
@@ -223,6 +225,9 @@ export function localBusinessJsonLd() {
     priceRange: SITE.priceRange,
     address: { "@type": "PostalAddress", ...SITE.address },
     geo: { "@type": "GeoCoordinates", ...SITE.geo },
+    areaServed: ["Prosper", "Celina", "Frisco", "McKinney", "Aubrey"].map(
+      (name) => ({ "@type": "City", name }),
+    ),
     openingHoursSpecification: [
       { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday"], opens: "00:00", closes: "00:00", description: "By Appointment" },
       { "@type": "OpeningHoursSpecification", dayOfWeek: ["Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "17:00" },
@@ -240,6 +245,35 @@ export function localBusinessJsonLd() {
       ratingValue: REVIEWS.ratingValue,
       reviewCount: String(REVIEWS.reviewCount),
     },
+  };
+
+  if (services?.length) {
+    node.hasOfferCatalog = {
+      "@type": "OfferCatalog",
+      name: "Med Spa Services",
+      itemListElement: services.map((s) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: s.name,
+          url: absoluteUrl(`/services/${s.slug}`),
+        },
+      })),
+    };
+  }
+
+  return node;
+}
+
+export function webSiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE.url}/#website`,
+    name: SITE.name,
+    url: SITE.url,
+    publisher: { "@id": BUSINESS_ID },
+    inLanguage: "en-US",
   };
 }
 

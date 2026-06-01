@@ -8,7 +8,8 @@ import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import { BoulevardWidget } from "@/components/BoulevardWidget";
 import GiftCardPopup from "@/components/GiftCardPopup";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE, buildMetadata, localBusinessJsonLd } from "@/lib/seo";
+import { SITE, buildMetadata, localBusinessJsonLd, webSiteJsonLd } from "@/lib/seo";
+import { allServices } from "@/lib/services";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -63,7 +64,14 @@ export default function RootLayout({
         </Script>
       </head>
       <body className="min-h-screen flex flex-col">
-        <JsonLd data={localBusinessJsonLd()} />
+        <JsonLd
+          data={[
+            localBusinessJsonLd(
+              allServices.map((s) => ({ name: s.h1, slug: s.slug })),
+            ),
+            webSiteJsonLd(),
+          ]}
+        />
         <SmoothScrollProvider>
           <a href="#main" className="skip-to-content">Skip to content</a>
           <Header />
