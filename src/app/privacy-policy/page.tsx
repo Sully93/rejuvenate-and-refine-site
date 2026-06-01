@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy | Rejuvenate & Refine",
   description:
     "How Rejuvenate & Refine collects, uses, and safeguards your personal information.",
-};
+  path: "/privacy-policy",
+});
 
 const LAST_UPDATED = "April 23, 2026";
 

@@ -1,10 +1,26 @@
+import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/page-hero";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { JsonLd } from "@/components/JsonLd";
+import { buildMetadata, breadcrumbJsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Contact Rejuvenate & Refine | Med Spa Prosper TX",
+  description:
+    "Contact Rejuvenate & Refine in Prosper, TX. Call (469) 397-0434, get directions, or book a consultation with Dr. Robledo.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
       <PageHero
         label="Contact"
         title="Come see us."

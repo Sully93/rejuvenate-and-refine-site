@@ -7,6 +7,8 @@ import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import { BoulevardWidget } from "@/components/BoulevardWidget";
 import GiftCardPopup from "@/components/GiftCardPopup";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE, buildMetadata, localBusinessJsonLd } from "@/lib/seo";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -23,10 +25,17 @@ const jost = Jost({
   display: "swap",
 });
 
+// The homepage is a client component and cannot export its own metadata, so
+// the root layout's metadata IS the homepage's. Every other route overrides
+// title/description/canonical via its own page-level metadata.
 export const metadata: Metadata = {
-  title: "Rejuvenate & Refine | Med Spa in Prosper, TX",
-  description:
-    "Board-certified surgeon-led med spa in Prosper, TX. Botox, fillers, laser treatments, and wellness services. Experience medical excellence with a personal touch.",
+  metadataBase: new URL(SITE.url),
+  ...buildMetadata({
+    title: "Med Spa Prosper TX | Surgeon-Led | Rejuvenate & Refine",
+    description:
+      "Surgeon-led med spa in Prosper TX. Dr. Robledo personally oversees every treatment. Botox, lasers, RF microneedling, IV therapy. Book your visit.",
+    path: "/",
+  }),
   appleWebApp: {
     title: "Rejuvenate & Refine",
   },
@@ -54,6 +63,7 @@ export default function RootLayout({
         </Script>
       </head>
       <body className="min-h-screen flex flex-col">
+        <JsonLd data={localBusinessJsonLd()} />
         <SmoothScrollProvider>
           <a href="#main" className="skip-to-content">Skip to content</a>
           <Header />

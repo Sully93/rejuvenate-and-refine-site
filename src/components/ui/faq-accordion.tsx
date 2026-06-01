@@ -13,7 +13,7 @@ interface FAQAccordionProps {
   faqs?: FAQ[];
 }
 
-const defaultFaqs: FAQ[] = [
+export const defaultFaqs: FAQ[] = [
   {
     question: "What should I expect at my first consultation?",
     answer:

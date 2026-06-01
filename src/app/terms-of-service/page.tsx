@@ -1,3 +1,13 @@
+import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Terms of Service | Rejuvenate & Refine",
+  description:
+    "The terms of service governing your use of the Rejuvenate & Refine website and services.",
+  path: "/terms-of-service",
+});
+
 export default function TermsOfServicePage() {
   return (
     <section className="bg-cream">

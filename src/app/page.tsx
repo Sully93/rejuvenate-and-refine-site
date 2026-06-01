@@ -19,7 +19,9 @@ import { LocationMap } from "@/components/ui/location-map";
 import { BlogCarousel } from "@/components/ui/blog-carousel";
 import BlogCardGrid from "@/components/ui/blog-card-grid";
 import TeamMemberCard from "@/components/ui/team-member-card";
-import { FAQAccordion } from "@/components/ui/faq-accordion";
+import { FAQAccordion, defaultFaqs } from "@/components/ui/faq-accordion";
+import { JsonLd } from "@/components/JsonLd";
+import { faqPageJsonLd } from "@/lib/seo";
 
 const surgeonPoints = [
   {
@@ -55,6 +57,11 @@ const heroImages = [
 export default function HomePage() {
   return (
     <>
+      <JsonLd
+        data={faqPageJsonLd(
+          defaultFaqs.map((f) => ({ q: f.question, a: f.answer })),
+        )}
+      />
       <CinematicHero />
 
       {/* The surgeon's difference — editorial split */}
