@@ -11,9 +11,10 @@ import type { ServiceData } from "@/lib/service-types";
 
 export const SITE = {
   name: "Rejuvenate & Refine",
-  // Production domain (confirmed). Canonical/OG/sitemap/schema all derive from
-  // this — it must match the served domain exactly, including the www host.
-  url: "https://www.rejuvenateandrefine.com",
+  // Production domain (verified): the apex serves 200; the www host does NOT
+  // resolve (NXDOMAIN). Canonical/OG/sitemap/schema all derive from this, so it
+  // must match the served domain exactly — apex, no www, no trailing slash.
+  url: "https://rejuvenateandrefine.com",
   description:
     "Surgeon-led med spa in Prosper, TX. Dr. Robledo personally oversees every treatment — Botox, lasers, RF microneedling, IV therapy, and wellness.",
   // Canonical NAP — use this exact format in every citation (fixes the
