@@ -37,6 +37,7 @@ const navItems: NavItem[] = [
       { label: "Hormones & Menopause", href: "/services/hormone-optimization" },
     ],
   },
+  { label: "Membership", href: "/membership" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
 ];
@@ -130,7 +131,7 @@ export function Header() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex lg:grid lg:grid-cols-3 items-center justify-between h-20">
+        <div className="flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between h-20">
           {/* Logo — inline SVG, color inherits via currentColor */}
           <div className="flex-shrink-0 lg:justify-self-start">
             <Link
@@ -272,7 +273,7 @@ export function Header() {
           <div className="hidden lg:flex items-center gap-5 lg:justify-self-end">
             <a
               href="tel:+14693970434"
-              className={`inline-flex items-center gap-1.5 text-sm font-medium tracking-wide transition-colors duration-500 hover:text-brass ${
+              className={`hidden xl:inline-flex items-center gap-1.5 text-sm font-medium tracking-wide transition-colors duration-500 hover:text-brass ${
                 isScrolled ? "text-warm-dark" : transparentTextClass
               }`}
               aria-label="Call Rejuvenate & Refine at (469) 397-0434"

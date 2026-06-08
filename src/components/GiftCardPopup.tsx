@@ -416,7 +416,7 @@ export default function GiftCardPopup() {
           type="button"
           onClick={handleClose}
           aria-label="Close"
-          className="absolute right-3 top-3 z-30 grid h-9 w-9 place-items-center rounded-full bg-[#FDFBF7]/85 text-[#3D3530] transition hover:bg-[#FDFBF7] sm:right-4 sm:top-4"
+          className="absolute right-3 top-3 z-30 grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[#3D3530]/12 bg-white text-[#3D3530] shadow-sm transition-colors hover:bg-[#3D3530] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08D57] sm:right-4 sm:top-4"
         >
           <X className="h-4 w-4" strokeWidth={2.25} />
         </button>
