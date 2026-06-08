@@ -16,7 +16,7 @@ import { NextResponse } from "next/server";
  * the browser.
  */
 
-type Channel = "popup" | "chat";
+type Channel = "popup" | "chat" | "membership";
 
 type LeadPayload = {
   channel?: unknown;
@@ -56,7 +56,9 @@ function isValidPhone(v: unknown): v is string {
 }
 
 function resolveChannel(v: unknown): Channel {
-  return v === "chat" ? "chat" : "popup";
+  if (v === "chat") return "chat";
+  if (v === "membership") return "membership";
+  return "popup";
 }
 
 // In-memory sliding-window rate limiter. NOTE: this is per Worker isolate, so
@@ -114,7 +116,9 @@ export async function POST(req: Request) {
   }
 
   const channel = resolveChannel(body.channel);
-  return channel === "chat" ? handleChat(body) : handlePopup(req, body);
+  if (channel === "chat") return handleChat(body);
+  if (channel === "membership") return handleMembership(body);
+  return handlePopup(req, body);
 }
 
 /* ----------------- popup channel ----------------- */
@@ -304,6 +308,66 @@ async function handleChat(body: LeadPayload) {
   return NextResponse.json({ ok: true });
 }
 
+/* ----------------- membership channel ----------------- */
+
+// Membership join form (name, optional email, phone, interested tier). Unlike
+// the popup, there is no captcha and no consent checkbox — it is a low-friction
+// "become a member" form. The full name is split into first/last on the first
+// space so GHL's Create/Update Contact mapping stays populated. The chosen tier
+// flows through as `interest`, and the primary tag is "membership-lead" (the
+// scalar the GHL Add Tag action binds to) followed by a per-tier tag.
+function handleMembership(body: LeadPayload) {
+  const fieldErrors: string[] = [];
+  if (!isNonEmptyString(body.firstName)) fieldErrors.push("firstName");
+  if (!isValidPhone(body.phone)) fieldErrors.push("phone");
+  // Email is optional, but if present it must be well-formed.
+  const hasEmail = isNonEmptyString(body.email);
+  if (hasEmail && !EMAIL_RE.test(body.email as string)) {
+    fieldErrors.push("email");
+  }
+
+  if (fieldErrors.length > 0) {
+    return NextResponse.json(
+      { error: "Missing or invalid fields", fields: fieldErrors },
+      { status: 400 },
+    );
+  }
+
+  const fullName = (body.firstName as string).trim();
+  const spaceIdx = fullName.indexOf(" ");
+  const firstName = spaceIdx === -1 ? fullName : fullName.slice(0, spaceIdx);
+  const lastName = spaceIdx === -1 ? "" : fullName.slice(spaceIdx + 1).trim();
+
+  const interest = isNonEmptyString(body.interest) ? body.interest : undefined;
+  // Derive a stable per-tier tag from the interest label.
+  const tierTag = interest?.includes("Refine")
+    ? "membership-refine"
+    : interest?.includes("Rejuvenate")
+      ? "membership-rejuvenate"
+      : undefined;
+  const tags = ["membership-lead", ...(tierTag ? [tierTag] : [])];
+
+  return submitToGhl({
+    channel: "membership",
+    firstName,
+    lastName,
+    email: hasEmail ? (body.email as string).trim() : "",
+    phone: (body.phone as string).trim(),
+    interest,
+    extraTags: tags,
+    submittedAt: new Date().toISOString(),
+  }).then((ghlResult) => {
+    if (!ghlResult.ok) {
+      console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
+      return NextResponse.json(
+        { error: "Could not record your submission. Please try again." },
+        { status: 502 },
+      );
+    }
+    return NextResponse.json({ ok: true });
+  });
+}
+
 /* ----------------- GoHighLevel hand-off ----------------- */
 
 /**
@@ -347,7 +411,18 @@ type ChatGhlInput = {
   submittedAt: string;
 };
 
-type GhlSubmitInput = PopupGhlInput | ChatGhlInput;
+type MembershipGhlInput = {
+  channel: "membership";
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  interest: string | undefined;
+  extraTags: string[];
+  submittedAt: string;
+};
+
+type GhlSubmitInput = PopupGhlInput | ChatGhlInput | MembershipGhlInput;
 
 async function submitToGhl(
   input: GhlSubmitInput,
@@ -359,7 +434,9 @@ async function submitToGhl(
 
   const payload = input.channel === "popup"
     ? buildPopupPayload(input)
-    : buildChatPayload(input);
+    : input.channel === "membership"
+      ? buildMembershipPayload(input)
+      : buildChatPayload(input);
 
   const controller = new AbortController();
   const timeout = setTimeout(
@@ -438,5 +515,26 @@ function buildChatPayload(input: ChatGhlInput) {
     tags: input.extraTags,
     interest: input.interest ?? "",
     note: input.note ?? "",
+  };
+}
+
+function buildMembershipPayload(input: MembershipGhlInput) {
+  return {
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+    email: input.email.trim(),
+    phone: input.phone.trim(),
+    consentTransactional: false,
+    consentMarketing: false,
+    source: "Website Membership Form",
+    submittedAt: input.submittedAt,
+    captchaVerified: false,
+    captchaHostname: "",
+    // `tag` is the scalar bound by the GHL Add Tag action. `extraTags[0]`
+    // is always "membership-lead" — guaranteed by handleMembership.
+    tag: input.extraTags[0] ?? "membership-lead",
+    tags: input.extraTags,
+    interest: input.interest ?? "",
+    note: "",
   };
 }

@@ -44,6 +44,19 @@
   --color-forest: #4E6349;              /* secondary accent (wellness) */
 
   /* -------------------------------------------------------------------------
+   *  COLOR — SEASONAL ACCENTS
+   *  A warm, sun-washed extension of the core palette, drawn from the same
+   *  earthen/sandy family as Brass and Linen so they layer over Cream and
+   *  Warm Dark without breaking the brand. Use for seasonal campaigns (e.g.
+   *  Membership), then retire to the core palette off-season.
+   * ------------------------------------------------------------------------- */
+  --color-terracotta: #C97D4E;          /* primary seasonal CTA + accent (pairs with brass) */
+  --color-terracotta-dark: #B56A3D;     /* terracotta hover/active */
+  --color-coral: #E8927C;               /* hover + active states (pairs with terracotta) */
+  --color-sage: #A8B89A;                /* secondary accent, wellness cues (pairs with forest) */
+  --color-warm-linen: #EDE0C8;          /* hero + section backgrounds (pairs with linen) */
+
+  /* -------------------------------------------------------------------------
    *  COLOR — NEUTRAL / BORDER
    * ------------------------------------------------------------------------- */
   --color-border: #D6D1CA;              /* default border (subtle) */
