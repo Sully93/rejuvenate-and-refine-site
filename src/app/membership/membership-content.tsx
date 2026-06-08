@@ -468,7 +468,6 @@ export default function MembershipContent() {
             accent="terracotta"
             label="Two ways to belong"
             title="Choose your membership"
-            subtitle="Both tiers bank credits 1:1 into your wallet. The difference is how much you bank and how deep the perks run."
           />
           <div className="mt-12 grid gap-6 md:grid-cols-2 md:gap-8">
             {TIERS.map((tier) => (
@@ -576,23 +575,8 @@ export default function MembershipContent() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section
-        aria-label="Frequently asked questions"
-        className="py-16 md:py-24"
-      >
-        <div className="mx-auto max-w-3xl px-6">
-          <SectionHeading
-            ornament
-            accent="terracotta"
-            label="Good to know"
-            title="Frequently asked"
-          />
-          <div className="mt-10">
-            <FAQAccordion faqs={[...MEMBERSHIP_FAQS]} />
-          </div>
-        </div>
-      </section>
+      {/* FAQ — FAQAccordion renders its own heading + section wrapper */}
+      <FAQAccordion faqs={[...MEMBERSHIP_FAQS]} />
 
       {/* Fine print */}
       <section aria-label="Membership terms" className="pb-16 md:pb-24">

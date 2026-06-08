@@ -6,7 +6,7 @@ export const MEMBERSHIP_FAQS = [
   {
     question: "Can I use my credits on any service?",
     answer:
-      "Yes. Credits apply to any eligible service or product. Some package combinations may vary, so confirm with us at your visit.",
+      "Membership credits bank 1:1 into your personal wallet each month. Spend them on any service or treatment, with exclusive member discounts applied on top.",
   },
   {
     question: "What if I want to upgrade mid-term?",
