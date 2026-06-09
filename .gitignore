@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Superpowers brainstorming companion
 .superpowers/
+
+# Claude Code runtime scheduler lock (transient, never commit)
+.claude/scheduled_tasks.lock

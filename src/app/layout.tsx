@@ -80,7 +80,12 @@ export default function RootLayout({
           <BoulevardWidget />
         </SmoothScrollProvider>
         <GiftCardPopup />
-        <Script src="/chatbot/chat-widget.js" strategy="afterInteractive" />
+        <Script
+          src="https://beta.leadconnectorhq.com/loader.js"
+          data-resources-url="https://beta.leadconnectorhq.com/chat-widget/loader.js"
+          data-widget-id="6a2825c7fe9e3db82f4463bd"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
