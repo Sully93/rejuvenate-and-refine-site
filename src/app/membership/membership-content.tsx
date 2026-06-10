@@ -77,7 +77,7 @@ const STEPS = [
   {
     no: "03",
     title: "Spend",
-    text: "Redeem on any service or product, even toward interest-free package plans.",
+    text: "Redeem your wallet credits on any service or product, anytime. Refine members can also apply credits toward interest-free package plans.",
   },
 ];
 
