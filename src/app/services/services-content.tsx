@@ -227,6 +227,19 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Aescape spotlight — flagship, above the standard categories */}
+      <section className="bg-cream">
+        <FeatureImageSplit
+          eyebrow="Now in Prosper · A first for North Texas"
+          title="Recovery massage, your way, every time."
+          description="Relax and let tension melt away at exactly the pressure you love, for 15 minutes or a full hour. No scheduling stress, no waiting. Just book, unwind, and leave feeling looser and recharged."
+          imageSrc="/images/20231212_Maku_Aescape_1613_R3_full_ShopifyOptimized.webp"
+          imageAlt="Recovery massage with Aescape at Rejuvenate & Refine"
+          buttonPrimary={{ label: "Call to book", href: "tel:+14693970434" }}
+          buttonSecondary={{ label: "Learn more", href: "/services/aescape" }}
+        />
+      </section>
+
       {sections.map((section) => {
         const [featured, ...rest] = section.cards;
         return (

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 
 interface FeatureImageSplitProps {
+  /** Small uppercase label above the title. */
+  eyebrow?: string;
   title: string;
   description?: string;
   imageSrc: string;
@@ -19,6 +21,7 @@ interface FeatureImageSplitProps {
 }
 
 export const FeatureImageSplit = ({
+  eyebrow = "Reserve Your Visit",
   title,
   description,
   imageSrc,
@@ -39,7 +42,7 @@ export const FeatureImageSplit = ({
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <p className="font-sans text-eyebrow font-medium uppercase tracking-widest text-brass mb-6">
-              Reserve Your Visit
+              {eyebrow}
             </p>
             <h2 className="font-serif text-statement font-normal text-warm-dark mb-4 text-balance">
               {title}

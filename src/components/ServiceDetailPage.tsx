@@ -15,7 +15,7 @@ export function ServiceDetailPage({ data }: { data: ServiceData }) {
         title={data.h1}
         subtitle={data.subtitle}
         label={data.breadcrumb}
-        imageUrl="/images/spaceDR.webp"
+        imageUrl={data.heroImage ?? "/images/spaceDR.webp"}
         size="medium"
         overlayOpacity={55}
       />
@@ -184,10 +184,12 @@ export function ServiceDetailPage({ data }: { data: ServiceData }) {
           description="Start with a comprehensive consultation. The fee is credited toward your treatment, and Dr. Robledo will build a plan around your goals, your timeline, and nothing else."
           imageSrc="/images/space2.webp"
           imageAlt="Rejuvenate and Refine clinic interior"
-          buttonPrimary={{
-            label: "Book Your Visit",
-            href: "#book-now",
-          }}
+          buttonPrimary={
+            data.ctaPrimary ?? {
+              label: "Book Your Visit",
+              href: "#book-now",
+            }
+          }
           buttonSecondary={{
             label: "Call us",
             href: "tel:+14693970434",
