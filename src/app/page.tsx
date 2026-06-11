@@ -14,6 +14,7 @@ import {
   ContainerScroll,
 } from "@/components/ui/bento-scroll-grid";
 import { TestimonialSlider } from "@/components/ui/testimonial-slider";
+import { GoogleReviews } from "@/components/ui/google-reviews";
 import { FeatureClinicList } from "@/components/ui/feature-clinic-list";
 import { LocationMap } from "@/components/ui/location-map";
 import { BlogCarousel } from "@/components/ui/blog-carousel";
@@ -205,6 +206,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Reviews from Google */}
+      <GoogleReviews />
 
       {/* A space designed for you */}
       <section className="bg-linen">

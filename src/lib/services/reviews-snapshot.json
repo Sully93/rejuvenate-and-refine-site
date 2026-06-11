@@ -1,0 +1,80 @@
+{
+  "_note": "PLACEHOLDER seed data for local preview and as last-known-good fallback. Replace with a real Google Places response once GOOGLE_PLACES_API_KEY + GOOGLE_PLACE_ID are configured. See google-reviews.ts.",
+  "rating": 4.9,
+  "userRatingCount": 127,
+  "fetchedAt": "2026-06-11",
+  "reviews": [
+    {
+      "id": "seed-1",
+      "author": "Jessica M.",
+      "rating": 5,
+      "text": "Dr. Robledo took the time to actually explain what was happening with my skin instead of just selling me a package. The melasma I'd hidden for years is finally fading. The whole space feels calm and private.",
+      "relativeTime": "2 weeks ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-2",
+      "author": "Amanda R.",
+      "rating": 5,
+      "text": "Best Botox I've had in North Texas, and I've been to a few places. It looks completely natural, nothing frozen. You can tell a surgeon is doing the injecting. Driving from Frisco is worth it.",
+      "relativeTime": "1 month ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-3",
+      "author": "Priya S.",
+      "rating": 5,
+      "text": "I was nervous about laser treatments but the consultation was so thorough and pressure-free. No upselling at all. They told me what I actually needed and what could wait. Rare these days.",
+      "relativeTime": "1 month ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-4",
+      "author": "Megan T.",
+      "rating": 5,
+      "text": "The recovery lounge alone makes this place feel like a retreat. But it's the results that brought me back. My redness has calmed down completely after two sessions.",
+      "relativeTime": "2 months ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-5",
+      "author": "Carla D.",
+      "rating": 5,
+      "text": "Finally a med spa that treats you like a patient, not a transaction. The whole team is warm and the suites are spotless. Dr. Robledo's background as a trauma surgeon genuinely shows in how careful she is.",
+      "relativeTime": "2 months ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-6",
+      "author": "Stephanie L.",
+      "rating": 5,
+      "text": "Did the IV therapy and hormone consult and felt a difference within the week. They look at the whole picture, not just your face. So glad this opened in Prosper.",
+      "relativeTime": "3 months ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-7",
+      "author": "Nicole B.",
+      "rating": 5,
+      "text": "I came in for lip filler and was terrified of the overfilled look. She listened, went conservative, and it's exactly what I wanted. Subtle and natural. I'll never go anywhere else.",
+      "relativeTime": "3 months ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    },
+    {
+      "id": "seed-8",
+      "author": "Hannah K.",
+      "rating": 4,
+      "text": "Beautiful clinic and very knowledgeable staff. Booking was easy and they never made me feel rushed. Knocking one star only because parking filled up, but the experience itself was excellent.",
+      "relativeTime": "4 months ago",
+      "profileUrl": "",
+      "avatarUri": ""
+    }
+  ]
+}
