@@ -29,6 +29,7 @@ const navItems: NavItem[] = [
     label: "Services",
     href: "/services",
     dropdown: [
+      { label: "Recovery Massage", href: "/services/aescape", groupEnd: true },
       { label: "Smooth & Renew", href: "/services#laser" },
       { label: "Soften & Lift", href: "/services#injectables" },
       { label: "Strengthen & Rebalance", href: "/services#wellness", groupEnd: true },

@@ -16,7 +16,7 @@ const BLOG = [
 export function GET() {
   const services = allServices
     .map((s) => {
-      const desc = SERVICE_SEO[s.slug]?.description ?? s.subtitle;
+      const desc = SERVICE_SEO[s.slug]?.description ?? s.subtitle ?? s.whatParagraphs[0];
       return `- [${s.h1}](${absoluteUrl(`/services/${s.slug}`)}): ${desc}`;
     })
     .join("\n");

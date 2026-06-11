@@ -245,3 +245,35 @@ a, button {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+ *  Google reviews marquee — continuous horizontal scroll, pauses on hover.
+ *  Two copies of the card row sit side by side; translating the track by 50%
+ *  loops seamlessly. Top-level (not @layer base) so Tailwind v4 won't purge it.
+ * ========================================================================== */
+.reviews-marquee-viewport {
+  overflow: hidden;
+}
+.reviews-marquee {
+  display: flex;
+  width: max-content;
+  animation: reviews-marquee 70s linear infinite;
+}
+.reviews-marquee-viewport:hover .reviews-marquee {
+  animation-play-state: paused;
+}
+@keyframes reviews-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+/* Reduced motion: stop the scroll and let users pan the row manually.
+   `!important` + class specificity overrides the global motion-reset above,
+   which would otherwise snap the track to its -50% end state. */
+@media (prefers-reduced-motion: reduce) {
+  .reviews-marquee {
+    animation: none !important;
+  }
+  .reviews-marquee-viewport {
+    overflow-x: auto;
+  }
+}

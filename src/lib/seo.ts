@@ -298,7 +298,7 @@ export function medicalProcedureJsonLd(service: ServiceData) {
     "@context": "https://schema.org",
     "@type": "MedicalProcedure",
     name: service.h1,
-    description: service.subtitle,
+    description: service.subtitle ?? service.whatParagraphs[0],
     url: absoluteUrl(`/services/${service.slug}`),
     howPerformed: `Performed under the personal supervision of ${DOCTOR.name} at ${SITE.name} in ${SITE.address.addressLocality}, ${SITE.address.addressRegion}.`,
     provider: { "@type": "MedicalBusiness", "@id": BUSINESS_ID },

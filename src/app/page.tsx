@@ -14,6 +14,7 @@ import {
   ContainerScroll,
 } from "@/components/ui/bento-scroll-grid";
 import { TestimonialSlider } from "@/components/ui/testimonial-slider";
+import { GoogleReviews } from "@/components/ui/google-reviews";
 import { FeatureClinicList } from "@/components/ui/feature-clinic-list";
 import { LocationMap } from "@/components/ui/location-map";
 import { BlogCarousel } from "@/components/ui/blog-carousel";
@@ -145,6 +146,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Aescape — AI robotic massage feature */}
+      <section className="bg-linen">
+        <FeatureImageSplit
+          eyebrow="Now in Prosper · A first for North Texas"
+          title="Recovery massage, made just for you."
+          description="Sink into deep relaxation while tension melts away, at exactly the pressure you love, for as long as you like. No appointments to chase, no waiting. Just book, unwind, and walk out feeling looser, lighter, and recharged."
+          imageSrc="/images/20231212_Maku_Aescape_0242_R3_full_ShopifyOptimized.webp"
+          imageAlt="Recovery massage with Aescape at Rejuvenate & Refine"
+          buttonPrimary={{ label: "Call to book", href: "tel:+14693970434" }}
+          buttonSecondary={{ label: "Learn more", href: "/services/aescape" }}
+        />
+      </section>
+
       {/* Dr. Robledo — editorial card */}
       <section className="bg-cream">
         <div className="mx-auto max-w-[60rem] px-6 py-16 md:py-20">
@@ -205,6 +219,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Reviews from Google */}
+      <GoogleReviews />
 
       {/* A space designed for you */}
       <section className="bg-linen">

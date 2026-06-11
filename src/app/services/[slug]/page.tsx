@@ -26,7 +26,7 @@ export async function generateMetadata({
 
   const seo = SERVICE_SEO[slug] ?? {
     title: `${data.h1} | Rejuvenate & Refine`,
-    description: data.subtitle.slice(0, 155),
+    description: (data.subtitle ?? data.whatParagraphs[0]).slice(0, 155),
   };
 
   return buildMetadata({
