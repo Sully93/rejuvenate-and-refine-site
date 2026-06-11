@@ -39,7 +39,9 @@ function snapshotData(): GoogleReviewsData {
   return {
     rating: s.rating,
     userRatingCount: s.userRatingCount,
-    reviews: s.reviews.filter((r) => r.rating >= MIN_RATING),
+    reviews: s.reviews.filter(
+      (r) => r.rating >= MIN_RATING && r.text.trim().length > 0,
+    ),
     fromSnapshot: true,
   };
 }

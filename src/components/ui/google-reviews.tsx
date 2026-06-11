@@ -8,12 +8,11 @@ import type {
 } from "@/lib/services/google-reviews";
 
 /**
- * Public Google profile to deep-link "Read all reviews on Google".
- * TODO: replace with the clinic's real review URL once the Place ID is known
- * (https://search.google.com/local/reviews?placeid=YOUR_PLACE_ID).
+ * Public Google Maps listing (by Place ID) for "Read all reviews on Google"
+ * and the per-card deep link, so a truncated review can be continued there.
  */
 const GOOGLE_PROFILE_URL =
-  "https://www.google.com/maps/search/?api=1&query=Rejuvenate%20%26%20Refine%20Prosper%20TX";
+  "https://www.google.com/maps/place/?q=place_id:ChIJK45-V8M_TIYRcz9mn0oCZIU";
 
 function Stars({ rating, label }: { rating: number; label?: string }) {
   const filled = Math.round(rating);
@@ -85,26 +84,35 @@ function Avatar({ review }: { review: GoogleReview }) {
 
 function ReviewCard({ review }: { review: GoogleReview }) {
   return (
-    <figure className="flex h-[19rem] w-[19rem] shrink-0 flex-col rounded-xl border border-border bg-cream p-6 shadow-brass-sm md:w-[22rem]">
-      <div className="mb-4 flex items-center gap-3">
-        <Avatar review={review} />
-        <div className="min-w-0">
-          <figcaption className="truncate font-sans text-sm font-medium text-warm-dark">
-            {review.author}
-          </figcaption>
-          <p className="font-sans text-xs text-warm-dark/55">
-            {review.relativeTime}
-          </p>
+    <a
+      href={GOOGLE_PROFILE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Read ${review.author}'s review on Google`}
+      className="group/card block shrink-0"
+    >
+      <figure className="flex h-[19rem] w-[19rem] flex-col rounded-xl border border-border bg-cream p-6 shadow-brass-sm transition-colors group-hover/card:border-brass md:w-[22rem]">
+        <div className="mb-4 flex items-center gap-3">
+          <Avatar review={review} />
+          <div className="min-w-0">
+            <figcaption className="truncate font-sans text-sm font-medium text-warm-dark">
+              {review.author}
+            </figcaption>
+            <p className="font-sans text-xs text-warm-dark/55">
+              {review.relativeTime}
+            </p>
+          </div>
+          <GoogleGlyph className="ml-auto size-5 shrink-0" />
         </div>
-        <GoogleGlyph className="ml-auto size-5 shrink-0" />
-      </div>
-      <Stars rating={review.rating} />
-      {/* Fixed card height + line-clamp keeps every card identical regardless
-          of quote length; longer reviews truncate with an ellipsis. */}
-      <blockquote className="mt-3 line-clamp-6 font-sans text-sm leading-relaxed text-warm-dark/80">
-        {review.text}
-      </blockquote>
-    </figure>
+        <Stars rating={review.rating} />
+        {/* Fixed card height + line-clamp keeps every card identical regardless
+            of quote length; longer reviews truncate with an ellipsis, and the
+            card links to Google so the full review can be read there. */}
+        <blockquote className="mt-3 line-clamp-6 font-sans text-sm leading-relaxed text-warm-dark/80">
+          {review.text}
+        </blockquote>
+      </figure>
+    </a>
   );
 }
 
@@ -168,12 +176,22 @@ export function GoogleReviews() {
       <div
         className="reviews-marquee-viewport relative pb-16 md:pb-20 [mask-image:linear-gradient(to_right,transparent,black_5rem,black_calc(100%-5rem),transparent)]"
       >
-        <div className="reviews-marquee gap-5 px-2.5">
-          {loop.map((review, i) => (
-            <div key={`${review.id}-${i}`} aria-hidden={i >= data.reviews.length}>
-              <ReviewCard review={review} />
-            </div>
-          ))}
+        <div
+          className="reviews-marquee gap-5 px-2.5"
+          // Scale duration with card count so scroll speed stays readable
+          // regardless of how many reviews there are (~6s per card).
+          style={{ animationDuration: `${data.reviews.length * 6}s` }}
+        >
+          {loop.map((review, i) => {
+            // The second copy exists only for the seamless loop — keep it out
+            // of the a11y tree AND keyboard tab order (cards are links).
+            const isClone = i >= data.reviews.length;
+            return (
+              <div key={`${review.id}-${i}`} {...(isClone ? { inert: true } : {})}>
+                <ReviewCard review={review} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
