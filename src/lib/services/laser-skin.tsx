@@ -91,6 +91,22 @@ export const laserSkinRejuvenation: ServiceData = {
     "Traditional resurfacing lasers work, but they also require a week or more of visible recovery. Dr. Robledo has personally developed protocols that deliver meaningful rejuvenation with little to no discomfort and virtually no downtime. Downtime is measured in hours, not in days or weeks. For patients who need more aggressive correction, we also offer deeper resurfacing options with appropriate recovery. The right laser depends on your skin, your concern, and what you can commit to.",
   ],
 
+  technology: {
+    heading: "Gentle pigment correction with the PicoLO",
+    paragraphs: [
+      "For sun damage and uneven pigment we use the PicoLO picosecond laser, the same device that powers our tattoo removal, set to much gentler parameters. Its ultra-short pulses break up pigment without building heat in the skin the way traditional resurfacing does.",
+      "Most patients leave with minimal redness and get right back to their day. When our reviews mention the PICO laser, this is the treatment they are talking about.",
+    ],
+    image: "/images/picolo-front.webp",
+    imageAlt: "PicoLO picosecond laser, front view",
+    imagePosition: "right",
+    facts: [
+      { label: "Pigment & sun damage", micro: "Brown spots and uneven tone" },
+      { label: "Minimal redness", micro: "Gentle settings, comfortable sessions" },
+      { label: "No downtime", micro: "Back to your day in hours, not weeks" },
+    ],
+  },
+
   treatsHeading: "What it treats",
   treats: [
     { icon: <Sun size={32} strokeWidth={1.5} />, label: "Sun damage", micro: "Brown spots, age spots, and sun-aged skin" },
@@ -222,6 +238,22 @@ export const laserTattooRemoval: ServiceData = {
     "Laser tattoo removal works by delivering pulses of light so short and so intense they shatter tattoo pigment into fragments small enough for your immune system to clear over the weeks following each session. Different ink colors absorb different wavelengths of light, which is why a laser that removes black ink well may struggle with reds, greens, and blues.",
     "Visible change is often seen in two to three sessions, with significant fading thereafter. Fading for a cover-up needs fewer sessions. Results depend on ink depth, color, age of the tattoo, location on the body, and your immune response. Prices are set up front so you know exactly what to expect, and we set realistic expectations at consultation before you commit.",
   ],
+
+  technology: {
+    heading: "Powered by the PicoLO picosecond laser",
+    paragraphs: [
+      "We remove tattoos with the PicoLO, a true picosecond laser by Laseroptek. Its pulses last trillionths of a second, fast enough to shatter ink into particles far finer than older nanosecond lasers can. Your body clears those finer particles faster, which means more visible fading from each session.",
+      "Shorter pulses also put less heat into the surrounding skin. Sessions are easier to tolerate, and the risk of scarring stays low.",
+    ],
+    image: "/images/picolo.webp",
+    imageAlt: "PicoLO picosecond laser at Rejuvenate & Refine",
+    imagePosition: "left",
+    facts: [
+      { label: "Picosecond pulses", micro: "Finer ink breakdown than nanosecond lasers" },
+      { label: "All ink colors", micro: "Multiple wavelengths for black and color ink" },
+      { label: "Less heat", micro: "Easier sessions, lower scarring risk" },
+    ],
+  },
 
   treatsHeading: "What it treats",
   treats: [
