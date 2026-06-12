@@ -68,7 +68,6 @@ const laserSkin: ServiceItem[] = [
     description: "PicoLO picosecond laser technology that removes any ink color.",
     tag: "Laser",
     href: "/services/laser-tattoo-removal",
-    imageUrl: "/images/picolo.webp",
   },
   {
     title: "Non-Surgical Skin Tightening",
