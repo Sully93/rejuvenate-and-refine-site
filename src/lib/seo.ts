@@ -16,7 +16,7 @@ export const SITE = {
   // must match the served domain exactly — apex, no www, no trailing slash.
   url: "https://rejuvenateandrefine.com",
   description:
-    "Surgeon-led med spa in Prosper, TX. Dr. Robledo personally oversees every treatment — Botox, lasers, RF microneedling, IV therapy, and wellness.",
+    "Surgeon-led med spa in Prosper, TX. Dr. Robledo personally oversees every treatment: Botox, lasers, RF microneedling, IV therapy, and wellness.",
   // Canonical NAP — use this exact format in every citation (fixes the
   // "Prairie Dr Suite 402" vs "Prairie Drive Ste 402" inconsistency).
   address: {
