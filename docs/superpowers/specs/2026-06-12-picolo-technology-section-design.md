@@ -50,8 +50,9 @@ Final copy is drafted at implementation in the site's existing voice (honest, no
 ### 3. Services overview page
 
 In `src/app/services/services-content.tsx`:
-- **Tattoo Removal card**: add the angled PicoLO photo (`picolo.webp`) as `imageUrl` — the card currently has no image — and mention PicoLO in the description (e.g. "PicoLO picosecond laser technology that removes any ink color.").
-- **Laser Skin Rejuvenation card**: add a PicoLO mention to the description. No image change (keeps the row balanced; only one image per row pattern as with the Candela card).
+- **Tattoo Removal card**: mention PicoLO in the description ("PicoLO picosecond laser technology that removes any ink color.").
+- **Laser Skin Rejuvenation card**: add a PicoLO mention to the description.
+- **No photo on the overview page** (decided 2026-06-12 during implementation): the overview renders an image only on each section's first "featured" card, and the user chose to keep Laser Hair Removal (Candela photo) as the laser section's lead. The PicoLO photos appear on the two service detail pages only.
 
 ### 4. SEO
 
