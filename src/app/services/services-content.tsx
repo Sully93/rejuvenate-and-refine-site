@@ -52,7 +52,7 @@ const laserSkin: ServiceItem[] = [
   {
     title: "Skin Tone Correction",
     subtitle: "Laser Skin Rejuvenation",
-    description: "Sun damage, tone, and fine lines corrected with no pain, no downtime protocols.",
+    description: "Sun damage, tone, and fine lines corrected with the PicoLO laser. No pain, no downtime protocols.",
     tag: "Laser",
     href: "/services/laser-skin-rejuvenation",
   },
@@ -65,9 +65,10 @@ const laserSkin: ServiceItem[] = [
   },
   {
     title: "Tattoo Removal",
-    description: "Wavelength-specific laser technology that removes any ink color.",
+    description: "PicoLO picosecond laser technology that removes any ink color.",
     tag: "Laser",
     href: "/services/laser-tattoo-removal",
+    imageUrl: "/images/picolo.webp",
   },
   {
     title: "Non-Surgical Skin Tightening",
