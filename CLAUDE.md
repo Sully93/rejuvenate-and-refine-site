@@ -1,5 +1,9 @@
 @AGENTS.md
 
+# Copy rules
+
+- **No em dashes (—) in customer-facing copy.** Replace with a comma, a period, or restructure the sentence, depending on context. Before committing copy, grep changed files for "—" and rewrite any hits.
+
 # Design system rules
 
 ## Units: always rem, never em (one exception)

@@ -7,6 +7,12 @@
 
 Patients are already name-dropping the "PICO laser" in Google reviews, but the site never names the machine. Feature the PicoLO picosecond laser (by Laseroptek) — with a photo of the machine and "we use the PicoLO" messaging — on the two services that use it, plus the services overview page. This helps patients searching for PicoLO by name find Rejuvenate & Refine.
 
+## Copy rule
+
+No em dashes anywhere in customer-facing copy. Use a comma, a period, or restructure the sentence instead. (Site-wide rule from Andreea; also recorded in CLAUDE.md.)
+
+**Companion cleanup (approved 2026-06-12):** sweep ALL existing customer-facing copy in `src/` and replace every em dash with a comma, period, or rewording, context-dependent. Em dashes in code comments and non-visible strings (e.g. internal notes) may stay. Done as its own commit alongside the PicoLO work.
+
 ## Naming
 
 Customer-facing copy uses **"PicoLO"** — the manufacturer's spelling, visible on the device itself ("PicoLO" body branding, "PREMIUM" on the arm). First mention on each page: "the PicoLO picosecond laser".
