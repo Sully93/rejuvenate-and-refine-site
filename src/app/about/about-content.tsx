@@ -314,15 +314,15 @@ export default function AboutPage() {
               </h2>
               <div className="space-y-4 font-sans text-base text-warm-dark/70 leading-relaxed">
                 <p>
-                  Prosper and the surrounding Collin County communities —
-                  Celina, Frisco, McKinney, and Aubrey — are among the
+                  Prosper and the surrounding Collin County communities,
+                  including Celina, Frisco, McKinney, and Aubrey, are among the
                   fastest-growing in Texas, full of families who expect a higher
                   standard of care close to home. Rejuvenate &amp; Refine was
                   built to meet that standard without the drive into Dallas.
                 </p>
                 <p>
                   Surgical-grade safety, honest guidance, and a calm, private
-                  setting — minutes from where you live. You&apos;ll find us at
+                  setting, minutes from where you live. You&apos;ll find us at
                   2120 Prairie Drive, Suite 402, with easy parking and a team
                   that takes the time to get it right.
                 </p>

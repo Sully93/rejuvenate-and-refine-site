@@ -27,7 +27,7 @@ export function GET() {
 
   const body = `# ${SITE.name}
 
-> Surgeon-led med spa in Prosper, TX. ${DOCTOR.name}, a double board-certified trauma surgeon, personally oversees every treatment — injectables, lasers, RF microneedling, IV therapy, medical weight loss, and hormone optimization. Serving Prosper, Celina, Frisco, McKinney, and Aubrey.
+> Surgeon-led med spa in Prosper, TX. ${DOCTOR.name}, a double board-certified trauma surgeon, personally oversees every treatment: injectables, lasers, RF microneedling, IV therapy, medical weight loss, and hormone optimization. Serving Prosper, Celina, Frisco, McKinney, and Aubrey.
 
 ## About
 - Founder & Medical Director: ${DOCTOR.name} (double board-certified trauma surgeon)

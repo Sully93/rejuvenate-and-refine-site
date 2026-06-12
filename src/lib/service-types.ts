@@ -27,6 +27,21 @@ export interface WhyChooseItem {
   description: string;
 }
 
+export interface TechnologyFact {
+  label: string;
+  micro: string;
+}
+
+export interface TechnologyBlock {
+  heading: string;
+  paragraphs: string[];
+  image: string;
+  imageAlt: string;
+  /** Which side the photo sits on at desktop widths. Defaults to "left". */
+  imagePosition?: "left" | "right";
+  facts: TechnologyFact[];
+}
+
 export interface ServiceData {
   slug: string;
   breadcrumb: string;
@@ -36,6 +51,12 @@ export interface ServiceData {
 
   whatHeading: string;
   whatParagraphs: string[];
+
+  /**
+   * Optional device spotlight ("Our Technology") rendered at the bottom of
+   * the What It Does section. Only pages that define it show it.
+   */
+  technology?: TechnologyBlock;
 
   treatsHeading: string;
   treats: TreatsItem[];

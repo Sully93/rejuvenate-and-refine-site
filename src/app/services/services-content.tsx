@@ -52,7 +52,7 @@ const laserSkin: ServiceItem[] = [
   {
     title: "Skin Tone Correction",
     subtitle: "Laser Skin Rejuvenation",
-    description: "Sun damage, tone, and fine lines corrected with no pain, no downtime protocols.",
+    description: "Sun damage, tone, and fine lines corrected with the PicoLO laser. No pain, no downtime protocols.",
     tag: "Laser",
     href: "/services/laser-skin-rejuvenation",
   },
@@ -65,7 +65,7 @@ const laserSkin: ServiceItem[] = [
   },
   {
     title: "Tattoo Removal",
-    description: "Wavelength-specific laser technology that removes any ink color.",
+    description: "PicoLO picosecond laser technology that removes any ink color.",
     tag: "Laser",
     href: "/services/laser-tattoo-removal",
   },
@@ -148,7 +148,7 @@ const sections = [
     id: "laser",
     title: "Smooth & Renew",
     intro:
-      "Laser and energy-based treatments are only as good as the hands choosing the settings. Every device here is selected for your specific skin type and concern — safe across all Fitzpatrick types, including skin of color — and calibrated by a physician who understands the tissue underneath, not just the surface.",
+      "Laser and energy-based treatments are only as good as the hands choosing the settings. Every device here is selected for your specific skin type and concern, safe across all Fitzpatrick types, including skin of color, and calibrated by a physician who understands the tissue underneath, not just the surface.",
     bg: "bg-cream",
     cards: laserSkin,
   },
@@ -156,7 +156,7 @@ const sections = [
     id: "injectables",
     title: "Soften & Lift",
     intro:
-      "Injectables are where restraint matters most. Dr. Robledo’s surgical training means conservative dosing, anatomic precision, and a willingness to say “you don’t need that yet.” The goal is a face that still moves like yours — softened, never frozen or overfilled.",
+      "Injectables are where restraint matters most. Dr. Robledo’s surgical training means conservative dosing, anatomic precision, and a willingness to say “you don’t need that yet.” The goal is a face that still moves like yours, softened, never frozen or overfilled.",
     bg: "bg-linen",
     cards: injectables,
   },
@@ -164,7 +164,7 @@ const sections = [
     id: "wellness",
     title: "Strengthen & Rebalance",
     intro:
-      "Looking well starts with being well. This category treats the systems behind how you feel and how you age — hormones, metabolism, recovery, and nutrition — all physician-supervised and guided by your labs, never a one-size protocol.",
+      "Looking well starts with being well. This category treats the systems behind how you feel and how you age: hormones, metabolism, recovery, and nutrition, all physician-supervised and guided by your labs, never a one-size protocol.",
     bg: "bg-cream",
     cards: wellness,
   },
@@ -195,7 +195,7 @@ export default function ServicesPage() {
               Every treatment at Rejuvenate &amp; Refine begins with the same
               premise: aesthetic medicine should be practiced with surgical
               standards. Dr. Rosemarie Robledo, a double board-certified trauma
-              surgeon, personally oversees every plan — so the question is never
+              surgeon, personally oversees every plan. The question is never
               what we can sell you, but what will actually work for your skin,
               your body, and your goals.
             </p>
@@ -209,8 +209,8 @@ export default function ServicesPage() {
               <strong className="font-medium text-warm-dark">
                 Soften &amp; Lift
               </strong>{" "}
-              is our injectable and regenerative work — neuromodulators, fillers,
-              and PRP/PRF — placed with surgical restraint.{" "}
+              is our injectable and regenerative work, including neuromodulators, fillers,
+              and PRP/PRF, placed with surgical restraint.{" "}
               <strong className="font-medium text-warm-dark">
                 Strengthen &amp; Rebalance
               </strong>{" "}
@@ -218,7 +218,7 @@ export default function ServicesPage() {
               therapy, and wellness.
             </p>
             <p>
-              We care for patients across North Texas — Prosper, Celina, Frisco,
+              We care for patients across North Texas: Prosper, Celina, Frisco,
               McKinney, Aubrey, and the surrounding Collin County communities.
               Wherever you start, you start with a consultation, not a sales
               pitch.

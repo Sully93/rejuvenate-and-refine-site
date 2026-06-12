@@ -127,7 +127,7 @@ export default function ContactPage() {
               </h2>
               <div className="space-y-4 font-sans text-base text-warm-dark/70 leading-relaxed">
                 <p>
-                  Every new patient begins with a comprehensive consultation —
+                  Every new patient begins with a comprehensive consultation,
                   not a sales pitch. Dr. Robledo reviews your goals, evaluates
                   your skin and concerns as a whole, and builds a plan around
                   what will actually make a difference. The consultation fee is
@@ -135,7 +135,7 @@ export default function ContactPage() {
                 </p>
                 <p>
                   We&apos;re in Suite 402, with easy, free parking right outside
-                  the entrance. Come as you are — if you can, arrive with clean
+                  the entrance. Come as you are. If you can, arrive with clean
                   skin and no makeup so we can assess clearly. Bring a list of
                   any medications or past treatments, and any questions you want
                   answered. You&apos;ll never feel rushed.
@@ -152,7 +152,7 @@ export default function ContactPage() {
                   <strong className="font-medium text-warm-dark">
                     From Frisco:
                   </strong>{" "}
-                  Head north on the Dallas North Tollway or Preston Road — we&apos;re
+                  Head north on the Dallas North Tollway or Preston Road. We&apos;re
                   about 15 minutes north in Prosper.
                 </p>
                 <p>
@@ -165,7 +165,7 @@ export default function ContactPage() {
                   <strong className="font-medium text-warm-dark">
                     From Celina:
                   </strong>{" "}
-                  Head south on Preston Road — we&apos;re only about 10 minutes
+                  Head south on Preston Road. We&apos;re only about 10 minutes
                   away.
                 </p>
                 <p>

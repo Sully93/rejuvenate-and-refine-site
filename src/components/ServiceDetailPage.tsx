@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Check, X } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
@@ -31,6 +32,46 @@ export function ServiceDetailPage({ data }: { data: ServiceData }) {
               <p key={i}>{p}</p>
             ))}
           </div>
+          {data.technology && (
+            <div className="mt-14 grid grid-cols-1 md:grid-cols-[2fr_3fr] gap-10 md:gap-14 items-center">
+              <div className={data.technology.imagePosition === "right" ? "md:order-2" : ""}>
+                <div className="relative aspect-[2/3] max-w-sm mx-auto md:mx-0 rounded-lg overflow-hidden shadow-lg">
+                  <Image
+                    src={data.technology.image}
+                    alt={data.technology.imageAlt}
+                    fill
+                    sizes="(min-width: 48rem) 24rem, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+              <div>
+                <p className="font-sans text-eyebrow font-medium uppercase tracking-widest text-forest mb-4">
+                  Our Technology
+                </p>
+                <h3 className="font-serif text-2xl md:text-3xl font-normal text-warm-dark mb-5">
+                  {data.technology.heading}
+                </h3>
+                <div className="font-sans text-base text-warm-dark/70 leading-relaxed space-y-4 mb-8">
+                  {data.technology.paragraphs.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {data.technology.facts.map((f) => (
+                    <div key={f.label} className="bg-cream border border-forest/20 rounded-lg p-5">
+                      <h4 className="font-sans text-sm font-medium text-warm-dark mb-1">
+                        {f.label}
+                      </h4>
+                      <p className="font-sans text-xs text-warm-dark/60 leading-relaxed">
+                        {f.micro}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

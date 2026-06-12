@@ -16,7 +16,7 @@ export const SITE = {
   // must match the served domain exactly — apex, no www, no trailing slash.
   url: "https://rejuvenateandrefine.com",
   description:
-    "Surgeon-led med spa in Prosper, TX. Dr. Robledo personally oversees every treatment — Botox, lasers, RF microneedling, IV therapy, and wellness.",
+    "Surgeon-led med spa in Prosper, TX. Dr. Robledo personally oversees every treatment: Botox, lasers, RF microneedling, IV therapy, and wellness.",
   // Canonical NAP — use this exact format in every citation (fixes the
   // "Prairie Dr Suite 402" vs "Prairie Drive Ste 402" inconsistency).
   address: {
@@ -101,7 +101,7 @@ export const SERVICE_SEO: Record<string, { title: string; description: string }>
   "laser-skin-rejuvenation": {
     title: "Laser Skin Rejuvenation Prosper TX | Rejuvenate & Refine",
     description:
-      "Laser skin rejuvenation in Prosper TX. Treats sun damage, pigment, and tone with minimal downtime. Surgeon-developed. Book at Rejuvenate & Refine.",
+      "Laser skin rejuvenation in Prosper TX. PicoLO picosecond laser clears sun damage and uneven tone with minimal downtime. Book at Rejuvenate & Refine.",
   },
   "laser-vein-treatment": {
     title: "Laser Vein Treatment Prosper TX | Rejuvenate & Refine",
@@ -111,7 +111,7 @@ export const SERVICE_SEO: Record<string, { title: string; description: string }>
   "laser-tattoo-removal": {
     title: "Laser Tattoo Removal Prosper TX | Rejuvenate & Refine",
     description:
-      "Laser tattoo removal in Prosper TX. Picosecond technology safely removes ink of all colors. Surgeon-supervised plans. Book at Rejuvenate & Refine.",
+      "Laser tattoo removal in Prosper TX with the PicoLO picosecond laser. Removes ink of all colors. Surgeon-supervised plans. Book at Rejuvenate & Refine.",
   },
   "rf-microneedling": {
     title: "RF Microneedling Prosper TX (Silfirm X) | R&R",

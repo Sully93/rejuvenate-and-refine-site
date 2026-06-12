@@ -137,7 +137,7 @@ export function Header() {
           <div className="flex-shrink-0 lg:justify-self-start">
             <Link
               href="/"
-              aria-label="Rejuvenate & Refine — Home"
+              aria-label="Rejuvenate & Refine, Home"
               className="inline-flex items-center py-2"
               onClick={() => setIsMobileMenuOpen(false)}
             >
