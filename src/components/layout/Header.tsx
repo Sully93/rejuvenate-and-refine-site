@@ -7,6 +7,7 @@ import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useLenis } from "@/components/SmoothScroll";
+import { openBooking } from "@/lib/booking";
 
 interface NavSubItem {
   label: string;
@@ -291,7 +292,7 @@ export function Header() {
                   : transparentCtaClass
               }`}
             >
-              <button type="button" onClick={() => window.blvd?.openBookingWidget()}>Book Your Visit</button>
+              <button type="button" onClick={openBooking}>Book Your Visit</button>
             </Button>
           </div>
 
@@ -433,7 +434,7 @@ export function Header() {
             size="xl"
             className="w-full mt-4 border-brass bg-brass hover:bg-brass-dark active:bg-brass-dark text-cream"
           >
-            <button type="button" onClick={() => { window.blvd?.openBookingWidget(); setIsMobileMenuOpen(false); }}>
+            <button type="button" onClick={() => { openBooking(); setIsMobileMenuOpen(false); }}>
               Book Your Visit
             </button>
           </Button>

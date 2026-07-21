@@ -4,8 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { CalendarDays, Clock, Phone, X, ExternalLink } from "lucide-react";
 import { useLenis } from "@/components/SmoothScroll";
-
-const BOULEVARD_URL = "https://blvd.app/@rejuvenate-and-refine/login";
+import { PODIUM_BOOKING_URL } from "@/lib/booking";
 
 function BookingModal({ onClose }: { onClose: () => void }) {
   const lenis = useLenis();
@@ -23,8 +22,8 @@ function BookingModal({ onClose }: { onClose: () => void }) {
     const top = window.screenY + (window.outerHeight - height) / 2;
 
     const popup = window.open(
-      BOULEVARD_URL,
-      "boulevard-booking",
+      PODIUM_BOOKING_URL,
+      "podium-booking",
       `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
     );
 
@@ -98,7 +97,7 @@ function BookingModal({ onClose }: { onClose: () => void }) {
               <p className="font-sans text-xs text-error">
                 Popup was blocked.{" "}
                 <a
-                  href={BOULEVARD_URL}
+                  href={PODIUM_BOOKING_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline hover:text-error/80"

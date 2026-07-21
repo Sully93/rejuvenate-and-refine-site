@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { openBooking } from "@/lib/booking";
 
 interface FeatureImageSplitProps {
   /** Small uppercase label above the title. */
@@ -32,7 +33,7 @@ export const FeatureImageSplit = ({
   const handlePrimaryClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (buttonPrimary.href === "#book-now") {
       e.preventDefault();
-      window.blvd?.openBookingWidget();
+      openBooking();
     }
   };
 

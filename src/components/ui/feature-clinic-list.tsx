@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { openBooking } from "@/lib/booking";
 
 interface Feature {
   id: string;
@@ -41,7 +42,7 @@ export const FeatureClinicList = ({
           {linkUrl === "#book-now" ? (
             <button
               type="button"
-              onClick={() => window.blvd?.openBookingWidget()}
+              onClick={openBooking}
               className="group inline-flex items-center font-sans text-sm font-medium text-brass hover:text-brass-dark transition-colors"
             >
               {linkText}

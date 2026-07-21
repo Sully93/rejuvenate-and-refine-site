@@ -4,6 +4,7 @@ import { ServiceBlogCard } from "@/components/ui/service-blog-card";
 import { SectionHeading } from "@/components/SectionHeading";
 import { PageHero } from "@/components/ui/page-hero";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
+import { openBooking } from "@/lib/booking";
 
 type ServiceItem = {
   title: string;
@@ -327,7 +328,7 @@ export default function ServicesPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               type="button"
-              onClick={() => window.blvd?.openBookingWidget()}
+              onClick={openBooking}
               className="inline-flex items-center justify-center rounded-full bg-brass px-7 py-3 font-sans text-sm font-medium tracking-wider uppercase text-cream hover:bg-brass-dark transition-colors"
             >
               Book a Consultation

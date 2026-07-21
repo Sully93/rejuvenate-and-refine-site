@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { X } from "lucide-react";
-import { HERO_REMOUNT_EVENT } from "@/components/BoulevardWidget";
+import { HERO_REMOUNT_EVENT } from "@/lib/hero-remount";
 
 type RecaptchaRenderOptions = {
   sitekey: string;
@@ -135,7 +135,7 @@ export default function GiftCardPopup() {
       // Locking body scroll (and inerting siblings) while the modal is open
       // leaves framer-motion's cached scroll bounds on the home page hero in
       // a stale state, pinning the hero overlay to the viewport after close.
-      // Same remount signal the Boulevard widget uses to recover.
+      // Signal the hero to remount and recover.
       window.dispatchEvent(new CustomEvent(HERO_REMOUNT_EVENT));
     };
   }, [open]);

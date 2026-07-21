@@ -77,7 +77,7 @@ export interface ServiceData {
 
   /**
    * Optional override for the bottom-CTA primary button. When omitted, the
-   * detail page uses the default "Book Your Visit" → Boulevard widget. Set this
+   * detail page uses the default "Book Your Visit" → Podium booking. Set this
    * for services booked another way (e.g. Aescape → "Call to book" tel link).
    */
   ctaPrimary?: { label: string; href: string };

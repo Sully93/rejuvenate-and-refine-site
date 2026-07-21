@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { FC, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { openBooking } from "@/lib/booking";
 
 export interface FooterHour {
   day: string;
@@ -148,7 +149,7 @@ export const FooterDisplay: FC<FooterDisplayProps> = ({
                     {link.href === "#book-now" ? (
                       <button
                         type="button"
-                        onClick={() => window.blvd?.openBookingWidget()}
+                        onClick={openBooking}
                         className="block py-1.5 font-sans text-sm text-cream/70 hover:text-brass transition-colors text-left"
                       >
                         {link.label}

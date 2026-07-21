@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, Variants } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { openBooking } from "@/lib/booking";
 
 interface PageHeroProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string;
@@ -152,7 +153,7 @@ const PageHero = React.forwardRef<HTMLDivElement, PageHeroProps>(
                   <Button
                     size="xl"
                     className="max-sm:h-10 max-sm:px-3.5 max-sm:text-base px-6 border-cream bg-cream text-warm-dark hover:bg-cream/90 active:bg-cream/90"
-                    onClick={() => window.blvd?.openBookingWidget()}
+                    onClick={openBooking}
                   >
                     {primaryButtonText}
                   </Button>

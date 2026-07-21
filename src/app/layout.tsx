@@ -5,7 +5,6 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/SmoothScroll";
-import { BoulevardWidget } from "@/components/BoulevardWidget";
 import GiftCardPopup from "@/components/GiftCardPopup";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE, buildMetadata, localBusinessJsonLd, webSiteJsonLd } from "@/lib/seo";
@@ -77,13 +76,12 @@ export default function RootLayout({
           <Header />
           <main id="main" className="flex-1 pt-20">{children}</main>
           <Footer />
-          <BoulevardWidget />
         </SmoothScrollProvider>
         <GiftCardPopup />
         <Script
-          src="https://beta.leadconnectorhq.com/loader.js"
-          data-resources-url="https://beta.leadconnectorhq.com/chat-widget/loader.js"
-          data-widget-id="6a2825c7fe9e3db82f4463bd"
+          id="podium-widget"
+          src="https://connect.podium.com/widget.js#ORG_TOKEN=d2bf1ccf-1dc3-4485-a8ca-b78fe8bebd3b"
+          data-organization-api-token="d2bf1ccf-1dc3-4485-a8ca-b78fe8bebd3b"
           strategy="afterInteractive"
         />
       </body>

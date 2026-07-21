@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
-import { HERO_REMOUNT_EVENT } from "@/components/BoulevardWidget";
+import { HERO_REMOUNT_EVENT } from "@/lib/hero-remount";
+import { openBooking } from "@/lib/booking";
 import { SectionHeading } from "@/components/SectionHeading";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
 import {
@@ -380,11 +381,11 @@ function CinematicHero() {
   const blurPx = useTransform(scrollYProgress, [0, 0.45], [8, 0]);
   const gridFilter = useTransform(blurPx, (b) => `blur(${b}px)`);
 
-  // The Boulevard booking widget leaves framer-motion's useScroll in a stale
-  // state after it closes, which glues the hero overlay to the viewport.
-  // BoulevardWidget dispatches HERO_REMOUNT_EVENT when the widget overlay is
-  // removed from the DOM; remounting the inner ContainerScroll re-initialises
-  // useScroll with fresh measurements.
+  // A full-screen overlay that locks body scroll (the gift-card popup) leaves
+  // framer-motion's useScroll in a stale state after it closes, which glues the
+  // hero overlay to the viewport. That overlay dispatches HERO_REMOUNT_EVENT on
+  // close; remounting the inner ContainerScroll re-initialises useScroll with
+  // fresh measurements.
   useEffect(() => {
     const onRemount = () => setRemountKey((k) => k + 1);
     window.addEventListener(HERO_REMOUNT_EVENT, onRemount);
@@ -437,7 +438,7 @@ function CinematicHero() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => window.blvd?.openBookingWidget()}
+              onClick={openBooking}
               className="inline-flex items-center justify-center rounded-full bg-brass px-5 py-3 sm:px-7 font-sans text-[clamp(0.75rem,2vw+0.375rem,0.875rem)] font-medium tracking-wider uppercase text-cream hover:bg-brass-dark transition-colors"
             >
               Book Your Visit
