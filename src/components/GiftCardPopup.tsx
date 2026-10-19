@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { X } from "lucide-react";
+import { getAttribution } from "@/lib/attribution";
 import { HERO_REMOUNT_EVENT } from "@/lib/hero-remount";
 
 type RecaptchaRenderOptions = {
@@ -352,7 +353,12 @@ export default function GiftCardPopup() {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, captchaToken, captchaBlocked }),
+        body: JSON.stringify({
+          ...form,
+          captchaToken,
+          captchaBlocked,
+          attribution: getAttribution(),
+        }),
       });
 
       if (!res.ok) {

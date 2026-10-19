@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FAQAccordion } from "@/components/ui/faq-accordion";
 import { useLenis } from "@/components/SmoothScroll";
 import { SITE } from "@/lib/seo";
+import { getAttribution } from "@/lib/attribution";
 import { MEMBERSHIP_FAQS } from "./membership-data";
 
 /* ---------------------------------------------------------------------------
@@ -255,6 +256,8 @@ function JoinForm({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [consentTransactional, setConsentTransactional] = useState(false);
+  const [consentMarketing, setConsentMarketing] = useState(false);
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -269,6 +272,10 @@ function JoinForm({
       setErr("Please add a phone number so we can reach you.");
       return;
     }
+    if (!consentTransactional) {
+      setErr("Please agree to appointment texts so we can reach you.");
+      return;
+    }
     setErr("");
     setSending(true);
     try {
@@ -281,6 +288,9 @@ function JoinForm({
           email,
           phone,
           interest: interestedTier,
+          consentTransactional,
+          consentMarketing,
+          attribution: getAttribution(),
         }),
       });
       if (!res.ok) throw new Error("submit failed");
@@ -379,6 +389,34 @@ function JoinForm({
                 <option value="Not sure yet">Not sure yet</option>
               </select>
             </div>
+            <label className="flex items-start gap-3 font-sans text-xs leading-snug text-warm-dark/70">
+              <input
+                type="checkbox"
+                checked={consentTransactional}
+                onChange={(e) => setConsentTransactional(e.target.checked)}
+                required
+                className="mt-0.5 size-4 shrink-0 cursor-pointer accent-terracotta"
+              />
+              <span>
+                I consent to receive non-marketing text messages from
+                Rejuvenate &amp; Refine about appointment reminders, follow
+                ups, confirmations, etc. Message frequency varies. Message and
+                data rates may apply. Reply STOP to opt out.
+              </span>
+            </label>
+            <label className="flex items-start gap-3 font-sans text-xs leading-snug text-warm-dark/70">
+              <input
+                type="checkbox"
+                checked={consentMarketing}
+                onChange={(e) => setConsentMarketing(e.target.checked)}
+                className="mt-0.5 size-4 shrink-0 cursor-pointer accent-terracotta"
+              />
+              <span>
+                I consent to receive marketing text messages from Rejuvenate
+                &amp; Refine at the number provided. Message frequency varies.
+                Message and data rates may apply. Reply STOP to opt out.
+              </span>
+            </label>
             {err && (
               <p className="font-sans text-sm text-error" role="alert">
                 {err}

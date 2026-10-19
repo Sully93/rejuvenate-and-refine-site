@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import GiftCardPopup from "@/components/GiftCardPopup";
+import { AttributionCapture } from "@/components/AttributionCapture";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE, buildMetadata, localBusinessJsonLd, webSiteJsonLd } from "@/lib/seo";
 import { allServices } from "@/lib/services";
@@ -77,6 +78,7 @@ export default function RootLayout({
           <main id="main" className="flex-1 pt-20">{children}</main>
           <Footer />
         </SmoothScrollProvider>
+        <AttributionCapture />
         <GiftCardPopup />
         <Script
           id="podium-widget"

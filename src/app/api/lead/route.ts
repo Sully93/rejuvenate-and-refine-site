@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import {
+  parseAttribution,
+  sendPodiumLeadEmail,
+  type PodiumLead,
+} from "@/lib/podium-lead-email";
 
 /**
  * POST /api/lead
@@ -34,6 +39,7 @@ type LeadPayload = {
   interest?: unknown;
   note?: unknown;
   tags?: unknown;
+  attribution?: unknown;
 };
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
@@ -228,18 +234,33 @@ async function handlePopup(req: Request, body: LeadPayload) {
     receivedAt: new Date().toISOString(),
   });
 
-  const ghlResult = await submitToGhl({
-    channel: "popup",
-    firstName: body.firstName as string,
-    lastName: body.lastName as string,
-    email: body.email as string,
-    phone: body.phone as string,
-    consentTransactional: true,
-    consentMarketing: body.consentMarketing === true,
-    captchaVerified,
-    captchaHostname,
-    submittedAt: new Date().toISOString(),
-  });
+  const submittedAt = new Date().toISOString();
+  const ghlResult = await deliverLead(
+    {
+      channel: "popup",
+      firstName: body.firstName as string,
+      lastName: body.lastName as string,
+      email: body.email as string,
+      phone: body.phone as string,
+      consentTransactional: true,
+      consentMarketing: body.consentMarketing === true,
+      captchaVerified,
+      captchaHostname,
+      submittedAt,
+    },
+    {
+      formName: "Lead Magnet Popup",
+      firstName: (body.firstName as string).trim(),
+      lastName: (body.lastName as string).trim(),
+      email: (body.email as string).trim(),
+      phone: (body.phone as string).trim(),
+      tier: undefined,
+      consentTransactional: true,
+      consentMarketing: body.consentMarketing === true,
+      submittedAt,
+      attribution: parseAttribution(body.attribution),
+    },
+  );
 
   if (!ghlResult.ok) {
     console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
@@ -310,8 +331,8 @@ async function handleChat(body: LeadPayload) {
 
 /* ----------------- membership channel ----------------- */
 
-// Membership join form (name, optional email, phone, interested tier). Unlike
-// the popup, there is no captcha and no consent checkbox — it is a low-friction
+// Membership join form (name, optional email, phone, interested tier, SMS
+// consents). Unlike the popup, there is no captcha — it is a low-friction
 // "become a member" form. The full name is split into first/last on the first
 // space so GHL's Create/Update Contact mapping stays populated. The chosen tier
 // flows through as `interest`, and the primary tag is "membership-lead" (the
@@ -324,6 +345,9 @@ function handleMembership(body: LeadPayload) {
   const hasEmail = isNonEmptyString(body.email);
   if (hasEmail && !EMAIL_RE.test(body.email as string)) {
     fieldErrors.push("email");
+  }
+  if (body.consentTransactional !== true) {
+    fieldErrors.push("consentTransactional");
   }
 
   if (fieldErrors.length > 0) {
@@ -347,16 +371,37 @@ function handleMembership(body: LeadPayload) {
       : undefined;
   const tags = ["membership-lead", ...(tierTag ? [tierTag] : [])];
 
-  return submitToGhl({
-    channel: "membership",
-    firstName,
-    lastName,
-    email: hasEmail ? (body.email as string).trim() : "",
-    phone: (body.phone as string).trim(),
-    interest,
-    extraTags: tags,
-    submittedAt: new Date().toISOString(),
-  }).then((ghlResult) => {
+  const email = hasEmail ? (body.email as string).trim() : "";
+  const phone = (body.phone as string).trim();
+  const consentMarketing = body.consentMarketing === true;
+  const submittedAt = new Date().toISOString();
+
+  return deliverLead(
+    {
+      channel: "membership",
+      firstName,
+      lastName,
+      email,
+      phone,
+      consentTransactional: true,
+      consentMarketing,
+      interest,
+      extraTags: tags,
+      submittedAt,
+    },
+    {
+      formName: "Membership Form",
+      firstName,
+      lastName,
+      email,
+      phone,
+      tier: interest,
+      consentTransactional: true,
+      consentMarketing,
+      submittedAt,
+      attribution: parseAttribution(body.attribution),
+    },
+  ).then((ghlResult) => {
     if (!ghlResult.ok) {
       console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
       return NextResponse.json(
@@ -366,6 +411,21 @@ function handleMembership(body: LeadPayload) {
     }
     return NextResponse.json({ ok: true });
   });
+}
+
+/* ----------------- lead delivery ----------------- */
+
+// GHL stays the system of record while Podium intake is being verified, so
+// only a GHL failure fails the request. A Podium email failure is logged.
+async function deliverLead(ghlInput: GhlSubmitInput, podiumLead: PodiumLead) {
+  const [ghlResult, emailResult] = await Promise.all([
+    submitToGhl(ghlInput),
+    sendPodiumLeadEmail(podiumLead),
+  ]);
+  if (!emailResult.ok) {
+    console.error("[/api/lead] Podium lead email failed:", emailResult.error);
+  }
+  return ghlResult;
 }
 
 /* ----------------- GoHighLevel hand-off ----------------- */
@@ -417,6 +477,8 @@ type MembershipGhlInput = {
   lastName: string;
   email: string;
   phone: string;
+  consentTransactional: boolean;
+  consentMarketing: boolean;
   interest: string | undefined;
   extraTags: string[];
   submittedAt: string;
@@ -524,8 +586,8 @@ function buildMembershipPayload(input: MembershipGhlInput) {
     lastName: input.lastName.trim(),
     email: input.email.trim(),
     phone: input.phone.trim(),
-    consentTransactional: false,
-    consentMarketing: false,
+    consentTransactional: input.consentTransactional,
+    consentMarketing: input.consentMarketing,
     source: "Website Membership Form",
     submittedAt: input.submittedAt,
     captchaVerified: false,
