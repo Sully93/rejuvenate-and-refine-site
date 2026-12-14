@@ -277,3 +277,61 @@ a, button {
     overflow-x: auto;
   }
 }
+
+/* ==========================================================================
+ *  Soro blog embed (src/components/SoroBlog.tsx)
+ *  The #soro-blog prefix outranks the styles the embed adds to <head>.
+ * ========================================================================== */
+/* Hidden until the feed has rendered something other than its empty notice. */
+.soro-section:not(:has(.soro-blog)),
+.soro-section:has(.soro-blog-empty) {
+  display: none;
+}
+
+#soro-blog .soro-blog {
+  --soro-text: var(--color-warm-dark);
+  --soro-text-secondary: color-mix(in srgb, var(--color-warm-dark) 75%, transparent);
+  --soro-text-muted: color-mix(in srgb, var(--color-warm-dark) 70%, transparent);
+  --soro-border: var(--color-border);
+  --soro-border-hover: var(--color-brass);
+  --soro-hover-bg: var(--color-linen);
+  --soro-link: var(--color-brass-label);
+  max-width: 60rem;
+  font-family: var(--font-sans);
+}
+
+#soro-blog .soro-blog-card-title,
+#soro-blog .soro-blog-article-title,
+#soro-blog .soro-blog-article-content :is(h1, h2, h3) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+#soro-blog .soro-blog-card-title {
+  font-size: var(--text-2xl);
+}
+
+#soro-blog .soro-blog-card-excerpt {
+  font-size: var(--text-sm);
+}
+
+#soro-blog .soro-blog-article-title {
+  font-size: var(--text-3xl);
+}
+
+#soro-blog .soro-blog-article-content {
+  font-size: var(--text-prose);
+}
+
+#soro-blog .soro-blog-article-content a {
+  text-decoration: underline;
+}
+
+#soro-blog .soro-blog-article-date {
+  display: block;
+}
+
+/* Breathing room below the fixed header when an article opens. */
+#soro-blog {
+  scroll-margin-top: 1.5rem;
+}
