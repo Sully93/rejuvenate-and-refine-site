@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
 import { Button } from "@/components/ui/button";
+import { SoroBlog } from "@/components/SoroBlog";
 
 const blogPosts = [
   {
@@ -78,6 +79,9 @@ export default function BlogPage() {
         size="compact"
         overlayOpacity={55}
       />
+
+      {/* Articles published from Soro */}
+      <SoroBlog />
 
       {/* Category Filters */}
       <section className="bg-cream border-b border-border/50">
