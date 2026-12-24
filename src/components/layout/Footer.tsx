@@ -1,4 +1,5 @@
 import { FooterDisplay } from "@/components/ui/footer-display";
+import { LegitScriptBadge } from "@/components/LegitScriptBadge";
 
 const InstagramIcon = () => (
   <svg role="img" viewBox="0 0 24 24" fill="currentColor" width={18} height={18} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -69,6 +70,7 @@ export function Footer() {
       socialLinks={socialLinks}
       hours={hours}
       legalLinks={legalLinks}
+      certification={<LegitScriptBadge />}
     />
   );
 }

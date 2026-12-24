@@ -1,4 +1,8 @@
-import { UTM_KEYS, type Attribution } from "@/lib/attribution";
+import {
+  CLICK_ID_KEYS,
+  UTM_KEYS,
+  type Attribution,
+} from "@/lib/attribution";
 
 const RESEND_URL = "https://api.resend.com/emails";
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -15,17 +19,42 @@ export type PodiumLead = {
   consentMarketing: boolean;
   submittedAt: string;
   attribution: Attribution;
+  interest?: string;
+  note?: string;
+  tags?: string[];
+  captchaVerified?: boolean;
 };
+
+export type LeadEmailRecipient = "podium" | "internal";
+
+export type LeadEmailDeliveryResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error: string;
+      succeeded: LeadEmailRecipient[];
+      failed: { recipient: LeadEmailRecipient; error: string }[];
+    };
 
 export function parseAttribution(v: unknown): Attribution {
   if (!v || typeof v !== "object") return {};
   const source = v as Record<string, unknown>;
   const out: Attribution = {};
-  for (const key of [...UTM_KEYS, "landingPage", "pageUrl"] as const) {
+  for (const key of [
+    ...UTM_KEYS,
+    ...CLICK_ID_KEYS,
+    "landing_page",
+    "referrer",
+    "landingPage",
+    "pageUrl",
+  ] as const) {
     const value = source[key];
     if (typeof value === "string" && value.trim()) {
       out[key] = value.trim().slice(0, MAX_FIELD_LENGTH);
     }
+  }
+  if (!out.landing_page && out.landingPage) {
+    out.landing_page = out.landingPage;
   }
   return out;
 }
@@ -52,9 +81,19 @@ export function buildPodiumLeadEmail(lead: PodiumLead) {
     `Marketing SMS consent: ${yesNo(lead.consentMarketing)} (${lead.submittedAt})`,
     `Tier: ${tier}`,
     ...UTM_KEYS.map((key) => `${key}: ${a[key] ?? "n/a"}`),
-    `Landing page: ${a.landingPage ?? "n/a"}`,
+    ...CLICK_ID_KEYS.map((key) => `${key}: ${a[key] ?? "n/a"}`),
+    `landing_page: ${a.landing_page ?? a.landingPage ?? "n/a"}`,
+    `referrer: ${a.referrer ?? "n/a"}`,
     `Page URL: ${a.pageUrl ?? "n/a"}`,
   ];
+  if (lead.interest) messageParts.push(`Interest: ${lead.interest}`);
+  if (lead.note) messageParts.push(`Note: ${lead.note}`);
+  if (lead.tags && lead.tags.length > 0) {
+    messageParts.push(`Tags: ${lead.tags.join(", ")}`);
+  }
+  if (typeof lead.captchaVerified === "boolean") {
+    messageParts.push(`Captcha verified: ${yesNo(lead.captchaVerified)}`);
+  }
 
   const lines = [
     `Name: ${fullName}`,
@@ -72,20 +111,13 @@ export function buildPodiumLeadEmail(lead: PodiumLead) {
   };
 }
 
-export async function sendPodiumLeadEmail(
-  lead: PodiumLead,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.LEAD_EMAIL_FROM;
-  const to = process.env.PODIUM_LEAD_EMAIL;
-  if (!apiKey || !from || !to) {
-    return {
-      ok: false,
-      error: "RESEND_API_KEY, LEAD_EMAIL_FROM or PODIUM_LEAD_EMAIL is not configured",
-    };
-  }
-
-  const { subject, text } = buildPodiumLeadEmail(lead);
+async function sendResendEmail(opts: {
+  apiKey: string;
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -93,10 +125,15 @@ export async function sendPodiumLeadEmail(
     const res = await fetch(RESEND_URL, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${opts.apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from, to: [to], subject, text }),
+      body: JSON.stringify({
+        from: opts.from,
+        to: [opts.to],
+        subject: opts.subject,
+        text: opts.text,
+      }),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -115,4 +152,66 @@ export async function sendPodiumLeadEmail(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/**
+ * Deliver a website lead to Podium's intake inbox and the R&R internal
+ * inbox. Both recipients are required. Partial failures are reported so
+ * the caller can log which inbox missed the lead.
+ */
+export async function sendLeadEmails(
+  lead: PodiumLead,
+): Promise<LeadEmailDeliveryResult> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.LEAD_EMAIL_FROM;
+  const podiumTo = process.env.PODIUM_LEAD_EMAIL;
+  const internalTo = process.env.INTERNAL_LEAD_EMAIL;
+  if (!apiKey || !from || !podiumTo || !internalTo) {
+    return {
+      ok: false,
+      error:
+        "RESEND_API_KEY, LEAD_EMAIL_FROM, PODIUM_LEAD_EMAIL or INTERNAL_LEAD_EMAIL is not configured",
+      succeeded: [],
+      failed: [],
+    };
+  }
+
+  const { subject, text } = buildPodiumLeadEmail(lead);
+  const deliveries: { recipient: LeadEmailRecipient; to: string }[] = [
+    { recipient: "podium", to: podiumTo },
+  ];
+  if (internalTo !== podiumTo) {
+    deliveries.push({ recipient: "internal", to: internalTo });
+  }
+
+  const results = await Promise.all(
+    deliveries.map(async ({ recipient, to }) => {
+      const result = await sendResendEmail({
+        apiKey,
+        from,
+        to,
+        subject,
+        text,
+      });
+      return { recipient, result };
+    }),
+  );
+
+  const succeeded: LeadEmailRecipient[] = [];
+  const failed: { recipient: LeadEmailRecipient; error: string }[] = [];
+  for (const { recipient, result } of results) {
+    if (result.ok) succeeded.push(recipient);
+    else failed.push({ recipient, error: result.error });
+  }
+
+  if (failed.length === 0) return { ok: true };
+
+  return {
+    ok: false,
+    error: failed
+      .map(({ recipient, error }) => `${recipient}: ${error}`)
+      .join("; "),
+    succeeded,
+    failed,
+  };
 }

@@ -9,6 +9,7 @@ import { FAQAccordion } from "@/components/ui/faq-accordion";
 import { useLenis } from "@/components/SmoothScroll";
 import { SITE } from "@/lib/seo";
 import { getAttribution } from "@/lib/attribution";
+import { trackLeadConversion } from "@/lib/lead-tracking";
 import { MEMBERSHIP_FAQS } from "./membership-data";
 
 /* ---------------------------------------------------------------------------
@@ -294,6 +295,7 @@ function JoinForm({
         }),
       });
       if (!res.ok) throw new Error("submit failed");
+      trackLeadConversion("membership");
       setSubmitted(true);
     } catch {
       setErr("Something went wrong. Please call or text us instead.");

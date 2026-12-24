@@ -1,24 +1,28 @@
 import { NextResponse } from "next/server";
 import {
   parseAttribution,
-  sendPodiumLeadEmail,
+  sendLeadEmails,
   type PodiumLead,
 } from "@/lib/podium-lead-email";
+import { forwardLeadToPodiumWebhook } from "@/lib/podium-webhook";
 
 /**
  * POST /api/lead
  *
- * Server-side handler for two lead capture channels:
+ * Server-side handler for website lead capture channels:
  *  - "popup": GiftCardPopup (firstName, lastName, phone, email, consents,
  *             reCAPTCHA). Channel value when omitted, for back-compat with
  *             already-deployed popup clients.
  *  - "chat":  Decision-tree chatbot (firstName, phone, optional interest +
  *             note + tags). No email, no captcha.
+ *  - "membership": Membership join form (name, optional email, phone, tier,
+ *             SMS consents). No captcha.
  *
- * Both channels share the same GoHighLevel webhook hand-off; only validation
- * and payload mapping differ. Anything that touches RECAPTCHA_SECRET_KEY
- * MUST stay in this file (or other server-only files) — never expose it to
- * the browser.
+ * Every channel is delivered by Resend to Podium's intake inbox and the
+ * R&R internal lead inbox. When PODIUM_WEBHOOK_URL is set, the same lead
+ * is also forwarded to that webhook. Webhook failures never fail the
+ * visitor's submission. Anything that touches RECAPTCHA_SECRET_KEY or
+ * RESEND_API_KEY MUST stay in this file (or other server-only files).
  */
 
 type Channel = "popup" | "chat" | "membership";
@@ -52,8 +56,7 @@ function isNonEmptyString(v: unknown): v is string {
 // Phone validation: keep it loose enough to accept international numbers and
 // common formatting (spaces, dashes, parens, leading +), but reject obvious
 // garbage like "abc". Minimum digit count covers NANP (10) and the shortest
-// realistic international numbers we expect to see. Stricter validation
-// (E.164, regional rules) happens downstream in GHL.
+// realistic international numbers we expect to see.
 const MIN_PHONE_DIGITS = 10;
 function isValidPhone(v: unknown): v is string {
   if (typeof v !== "string") return false;
@@ -67,11 +70,10 @@ function resolveChannel(v: unknown): Channel {
   return "popup";
 }
 
-// In-memory sliding-window rate limiter. NOTE: this is per Worker isolate, so
-// at scale a determined attacker hitting multiple isolates gets effectively
-// `limit × isolate_count` capacity. Treat this as a first line of defense
-// against trivial abuse; durable cross-isolate limiting belongs at the edge
-// (Cloudflare WAF / Rate Limiting binding).
+// In-memory sliding-window rate limiter. NOTE: this is per server instance, so
+// at scale a determined attacker hitting multiple instances gets effectively
+// `limit × instance_count` capacity. Treat this as a first line of defense
+// against trivial abuse; durable limiting belongs at the edge.
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT_PER_WINDOW = 5;
 const rateBuckets = new Map<string, number[]>();
@@ -79,7 +81,7 @@ const rateBuckets = new Map<string, number[]>();
 function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("cf-connecting-ip") ?? "unknown";
+  return req.headers.get("x-real-ip") ?? "unknown";
 }
 
 function isRateLimited(ip: string): boolean {
@@ -127,6 +129,38 @@ export async function POST(req: Request) {
   return handlePopup(req, body);
 }
 
+async function deliverLead(lead: PodiumLead) {
+  const [result] = await Promise.all([
+    sendLeadEmails(lead),
+    forwardLeadToPodiumWebhook(lead),
+  ]);
+  if (result.ok) return { ok: true as const };
+
+  if (result.failed.length === 0) {
+    console.error("[/api/lead] lead email is not configured:", result.error);
+    return {
+      ok: false as const,
+      status: 500,
+      error: "Server is not configured to accept submissions",
+    };
+  }
+
+  if (result.succeeded.length > 0) {
+    console.error("[/api/lead] lead email partial failure:", {
+      succeeded: result.succeeded,
+      failed: result.failed,
+    });
+  } else {
+    console.error("[/api/lead] lead email delivery failed:", result.failed);
+  }
+
+  return {
+    ok: false as const,
+    status: 502,
+    error: "Could not record your submission. Please try again.",
+  };
+}
+
 /* ----------------- popup channel ----------------- */
 
 async function handlePopup(req: Request, body: LeadPayload) {
@@ -165,7 +199,7 @@ async function handlePopup(req: Request, body: LeadPayload) {
     const secret = process.env.RECAPTCHA_SECRET_KEY;
     if (!secret) {
       console.error(
-        "[/api/lead] RECAPTCHA_SECRET_KEY is not set — refusing all submissions",
+        "[/api/lead] RECAPTCHA_SECRET_KEY is not set. Refusing all submissions",
       );
       return NextResponse.json(
         { error: "Server is not configured to accept submissions" },
@@ -173,7 +207,7 @@ async function handlePopup(req: Request, body: LeadPayload) {
       );
     }
 
-    // The forwarded IP is optional but improves Google's signal. Cloudflare
+    // The forwarded IP is optional but improves Google's signal. Vercel
     // and most reverse proxies set x-forwarded-for.
     const forwardedFor = req.headers.get("x-forwarded-for");
     const remoteIp = forwardedFor
@@ -235,38 +269,24 @@ async function handlePopup(req: Request, body: LeadPayload) {
   });
 
   const submittedAt = new Date().toISOString();
-  const ghlResult = await deliverLead(
-    {
-      channel: "popup",
-      firstName: body.firstName as string,
-      lastName: body.lastName as string,
-      email: body.email as string,
-      phone: body.phone as string,
-      consentTransactional: true,
-      consentMarketing: body.consentMarketing === true,
-      captchaVerified,
-      captchaHostname,
-      submittedAt,
-    },
-    {
-      formName: "Lead Magnet Popup",
-      firstName: (body.firstName as string).trim(),
-      lastName: (body.lastName as string).trim(),
-      email: (body.email as string).trim(),
-      phone: (body.phone as string).trim(),
-      tier: undefined,
-      consentTransactional: true,
-      consentMarketing: body.consentMarketing === true,
-      submittedAt,
-      attribution: parseAttribution(body.attribution),
-    },
-  );
+  const delivery = await deliverLead({
+    formName: "Lead Magnet Popup",
+    firstName: (body.firstName as string).trim(),
+    lastName: (body.lastName as string).trim(),
+    email: (body.email as string).trim(),
+    phone: (body.phone as string).trim(),
+    tier: undefined,
+    consentTransactional: true,
+    consentMarketing: body.consentMarketing === true,
+    submittedAt,
+    attribution: parseAttribution(body.attribution),
+    captchaVerified,
+  });
 
-  if (!ghlResult.ok) {
-    console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
+  if (!delivery.ok) {
     return NextResponse.json(
-      { error: "Could not record your submission. Please try again." },
-      { status: 502 },
+      { error: delivery.error },
+      { status: delivery.status },
     );
   }
 
@@ -287,10 +307,6 @@ async function handleChat(body: LeadPayload) {
     );
   }
 
-  // Client-sent tags are merged with the channel default. The first tag in
-  // the array becomes the `tag` scalar in the GHL payload (the workflow's
-  // Add Tag action binds to {{inboundWebhookRequest.tag}}), so "website-chat"
-  // must come first.
   const clientTags = Array.isArray(body.tags)
     ? body.tags.filter(isNonEmptyString)
     : [];
@@ -298,6 +314,7 @@ async function handleChat(body: LeadPayload) {
 
   const interest = isNonEmptyString(body.interest) ? body.interest : undefined;
   const note = isNonEmptyString(body.note) ? body.note : undefined;
+  const submittedAt = new Date().toISOString();
 
   console.log("[/api/lead] chat lead:", {
     firstName: body.firstName,
@@ -305,24 +322,29 @@ async function handleChat(body: LeadPayload) {
     interest,
     note,
     tags,
-    receivedAt: new Date().toISOString(),
+    receivedAt: submittedAt,
   });
 
-  const ghlResult = await submitToGhl({
-    channel: "chat",
-    firstName: body.firstName as string,
-    phone: body.phone as string,
+  const delivery = await deliverLead({
+    formName: "Website Chat",
+    firstName: (body.firstName as string).trim(),
+    lastName: "",
+    email: "",
+    phone: (body.phone as string).trim(),
+    tier: undefined,
+    consentTransactional: false,
+    consentMarketing: false,
+    submittedAt,
+    attribution: parseAttribution(body.attribution),
     interest,
     note,
-    extraTags: tags,
-    submittedAt: new Date().toISOString(),
+    tags,
   });
 
-  if (!ghlResult.ok) {
-    console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
+  if (!delivery.ok) {
     return NextResponse.json(
-      { error: "Could not record your submission. Please try again." },
-      { status: 502 },
+      { error: delivery.error },
+      { status: delivery.status },
     );
   }
 
@@ -332,12 +354,10 @@ async function handleChat(body: LeadPayload) {
 /* ----------------- membership channel ----------------- */
 
 // Membership join form (name, optional email, phone, interested tier, SMS
-// consents). Unlike the popup, there is no captcha — it is a low-friction
-// "become a member" form. The full name is split into first/last on the first
-// space so GHL's Create/Update Contact mapping stays populated. The chosen tier
-// flows through as `interest`, and the primary tag is "membership-lead" (the
-// scalar the GHL Add Tag action binds to) followed by a per-tier tag.
-function handleMembership(body: LeadPayload) {
+// consents). Unlike the popup, there is no captcha. The full name is split
+// into first/last on the first space. The chosen tier flows through as
+// `interest` / `tier`.
+async function handleMembership(body: LeadPayload) {
   const fieldErrors: string[] = [];
   if (!isNonEmptyString(body.firstName)) fieldErrors.push("firstName");
   if (!isValidPhone(body.phone)) fieldErrors.push("phone");
@@ -363,7 +383,6 @@ function handleMembership(body: LeadPayload) {
   const lastName = spaceIdx === -1 ? "" : fullName.slice(spaceIdx + 1).trim();
 
   const interest = isNonEmptyString(body.interest) ? body.interest : undefined;
-  // Derive a stable per-tier tag from the interest label.
   const tierTag = interest?.includes("Refine")
     ? "membership-refine"
     : interest?.includes("Rejuvenate")
@@ -376,227 +395,27 @@ function handleMembership(body: LeadPayload) {
   const consentMarketing = body.consentMarketing === true;
   const submittedAt = new Date().toISOString();
 
-  return deliverLead(
-    {
-      channel: "membership",
-      firstName,
-      lastName,
-      email,
-      phone,
-      consentTransactional: true,
-      consentMarketing,
-      interest,
-      extraTags: tags,
-      submittedAt,
-    },
-    {
-      formName: "Membership Form",
-      firstName,
-      lastName,
-      email,
-      phone,
-      tier: interest,
-      consentTransactional: true,
-      consentMarketing,
-      submittedAt,
-      attribution: parseAttribution(body.attribution),
-    },
-  ).then((ghlResult) => {
-    if (!ghlResult.ok) {
-      console.error("[/api/lead] GHL hand-off failed:", ghlResult.error);
-      return NextResponse.json(
-        { error: "Could not record your submission. Please try again." },
-        { status: 502 },
-      );
-    }
-    return NextResponse.json({ ok: true });
-  });
-}
-
-/* ----------------- lead delivery ----------------- */
-
-// GHL stays the system of record while Podium intake is being verified, so
-// only a GHL failure fails the request. A Podium email failure is logged.
-async function deliverLead(ghlInput: GhlSubmitInput, podiumLead: PodiumLead) {
-  const [ghlResult, emailResult] = await Promise.all([
-    submitToGhl(ghlInput),
-    sendPodiumLeadEmail(podiumLead),
-  ]);
-  if (!emailResult.ok) {
-    console.error("[/api/lead] Podium lead email failed:", emailResult.error);
-  }
-  return ghlResult;
-}
-
-/* ----------------- GoHighLevel hand-off ----------------- */
-
-/**
- * Forwards a verified lead to the GoHighLevel "Website Lead Magnet" workflow
- * via its Inbound Webhook trigger. The payload includes a scalar `tag` field
- * the workflow's Add Tag action can bind to ({{inboundWebhookRequest.tag}})
- * so the channel-default tag flows through automatically. The full `tags`
- * array is also sent for audit and future fan-out.
- *
- * Source-based differentiation is the primary channel discriminator: every
- * popup lead has source "Website Lead Magnet Popup" and every chat lead has
- * source "Website Chatbot", regardless of whether the Add Tag action is
- * configured correctly on the GHL side.
- *
- * GHL_WEBHOOK_URL is treated as a credential — never expose it to the
- * browser. The route handler is a server entry point, so the value stays
- * server-side by construction.
- */
-const GHL_REQUEST_TIMEOUT_MS = 10_000;
-
-type PopupGhlInput = {
-  channel: "popup";
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  consentTransactional: boolean;
-  consentMarketing: boolean;
-  captchaVerified: boolean;
-  captchaHostname: string | undefined;
-  submittedAt: string;
-};
-
-type ChatGhlInput = {
-  channel: "chat";
-  firstName: string;
-  phone: string;
-  interest: string | undefined;
-  note: string | undefined;
-  extraTags: string[];
-  submittedAt: string;
-};
-
-type MembershipGhlInput = {
-  channel: "membership";
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  consentTransactional: boolean;
-  consentMarketing: boolean;
-  interest: string | undefined;
-  extraTags: string[];
-  submittedAt: string;
-};
-
-type GhlSubmitInput = PopupGhlInput | ChatGhlInput | MembershipGhlInput;
-
-async function submitToGhl(
-  input: GhlSubmitInput,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const url = process.env.GHL_WEBHOOK_URL;
-  if (!url) {
-    return { ok: false, error: "GHL_WEBHOOK_URL is not configured" };
-  }
-
-  const payload = input.channel === "popup"
-    ? buildPopupPayload(input)
-    : input.channel === "membership"
-      ? buildMembershipPayload(input)
-      : buildChatPayload(input);
-
-  const controller = new AbortController();
-  const timeout = setTimeout(
-    () => controller.abort(),
-    GHL_REQUEST_TIMEOUT_MS,
-  );
-
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      return {
-        ok: false,
-        error: `GHL responded ${res.status}: ${text.slice(0, 500)}`,
-      };
-    }
-    return { ok: true };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : String(err),
-    };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-function buildPopupPayload(input: PopupGhlInput) {
-  const tags = ["lead-magnet-popup"];
-  if (input.consentMarketing) tags.push("marketing-opt-in");
-
-  return {
-    firstName: input.firstName.trim(),
-    lastName: input.lastName.trim(),
-    email: input.email.trim(),
-    phone: input.phone.trim(),
-    consentTransactional: input.consentTransactional,
-    consentMarketing: input.consentMarketing,
-    source: "Website Lead Magnet Popup",
-    submittedAt: input.submittedAt,
-    captchaVerified: input.captchaVerified,
-    captchaHostname: input.captchaHostname ?? "",
-    // `tag` is the scalar the GHL workflow's Add Tag action binds to
-    // ({{inboundWebhookRequest.tag}}). `tags` keeps the full list for audit
-    // and for any future workflow that wants to fan out by tag.
-    tag: tags[0],
+  const delivery = await deliverLead({
+    formName: "Membership Form",
+    firstName,
+    lastName,
+    email,
+    phone,
+    tier: interest,
+    consentTransactional: true,
+    consentMarketing,
+    submittedAt,
+    attribution: parseAttribution(body.attribution),
+    interest,
     tags,
-  };
-}
+  });
 
-function buildChatPayload(input: ChatGhlInput) {
-  return {
-    firstName: input.firstName.trim(),
-    // GHL expects lastName/email shape even from the chat channel — passing
-    // empty strings keeps the Create/Update Contact mapping in the workflow
-    // happy without forking it.
-    lastName: "",
-    email: "",
-    phone: input.phone.trim(),
-    consentTransactional: false,
-    consentMarketing: false,
-    source: "Website Chatbot",
-    submittedAt: input.submittedAt,
-    captchaVerified: false,
-    captchaHostname: "",
-    // `tag` is the scalar bound by the GHL Add Tag action. `extraTags[0]`
-    // is always "website-chat" — that's what /api/lead's chat branch
-    // guarantees when it merges client tags with the channel default.
-    tag: input.extraTags[0] ?? "website-chat",
-    tags: input.extraTags,
-    interest: input.interest ?? "",
-    note: input.note ?? "",
-  };
-}
+  if (!delivery.ok) {
+    return NextResponse.json(
+      { error: delivery.error },
+      { status: delivery.status },
+    );
+  }
 
-function buildMembershipPayload(input: MembershipGhlInput) {
-  return {
-    firstName: input.firstName.trim(),
-    lastName: input.lastName.trim(),
-    email: input.email.trim(),
-    phone: input.phone.trim(),
-    consentTransactional: input.consentTransactional,
-    consentMarketing: input.consentMarketing,
-    source: "Website Membership Form",
-    submittedAt: input.submittedAt,
-    captchaVerified: false,
-    captchaHostname: "",
-    // `tag` is the scalar bound by the GHL Add Tag action. `extraTags[0]`
-    // is always "membership-lead" — guaranteed by handleMembership.
-    tag: input.extraTags[0] ?? "membership-lead",
-    tags: input.extraTags,
-    interest: input.interest ?? "",
-    note: "",
-  };
+  return NextResponse.json({ ok: true });
 }

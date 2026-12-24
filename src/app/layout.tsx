@@ -8,6 +8,7 @@ import { SmoothScrollProvider } from "@/components/SmoothScroll";
 import GiftCardPopup from "@/components/GiftCardPopup";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { JsonLd } from "@/components/JsonLd";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { SITE, buildMetadata, localBusinessJsonLd, webSiteJsonLd } from "@/lib/seo";
 import { allServices } from "@/lib/services";
 
@@ -62,6 +63,7 @@ export default function RootLayout({
         <Script id="plausible-init" strategy="afterInteractive">
           {`window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()`}
         </Script>
+        <AnalyticsScripts />
       </head>
       <body className="min-h-screen flex flex-col">
         <JsonLd

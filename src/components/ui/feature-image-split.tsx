@@ -37,6 +37,8 @@ export const FeatureImageSplit = ({
     }
   };
 
+  const primaryIsExternal = /^https?:\/\//i.test(buttonPrimary.href);
+
   return (
     <section className="py-20 px-6">
       <div className="mx-auto max-w-[75rem]">
@@ -57,7 +59,13 @@ export const FeatureImageSplit = ({
                 size="xl"
                 className="px-6 border-brass bg-brass text-cream hover:bg-brass-dark active:bg-brass-dark"
               >
-                <a href={buttonPrimary.href} onClick={handlePrimaryClick}>
+                <a
+                  href={buttonPrimary.href}
+                  onClick={handlePrimaryClick}
+                  {...(primaryIsExternal
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                >
                   {buttonPrimary.label}
                 </a>
               </Button>

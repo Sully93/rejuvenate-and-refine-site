@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { HERO_REMOUNT_EVENT } from "@/lib/hero-remount";
-import { openBooking } from "@/lib/booking";
+import { getAescapeBookingCta, openBooking } from "@/lib/booking";
 import { SectionHeading } from "@/components/SectionHeading";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
 import {
@@ -155,7 +155,7 @@ export default function HomePage() {
           description="Sink into deep relaxation while tension melts away, at exactly the pressure you love, for as long as you like. No appointments to chase, no waiting. Just book, unwind, and walk out feeling looser, lighter, and recharged."
           imageSrc="/images/20231212_Maku_Aescape_0242_R3_full_ShopifyOptimized.webp"
           imageAlt="Recovery massage with Aescape at Rejuvenate & Refine"
-          buttonPrimary={{ label: "Call to book", href: "tel:+14693970434" }}
+          buttonPrimary={getAescapeBookingCta()}
           buttonSecondary={{ label: "Learn more", href: "/services/aescape" }}
         />
       </section>

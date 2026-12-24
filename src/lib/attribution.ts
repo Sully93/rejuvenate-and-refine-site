@@ -6,14 +6,25 @@ export const UTM_KEYS = [
   "utm_content",
 ] as const;
 
-export type UtmKey = (typeof UTM_KEYS)[number];
+export const CLICK_ID_KEYS = ["gclid", "fbclid"] as const;
 
-export type Attribution = Partial<Record<UtmKey, string>> & {
-  landingPage?: string;
+export type UtmKey = (typeof UTM_KEYS)[number];
+export type ClickIdKey = (typeof CLICK_ID_KEYS)[number];
+
+export type Attribution = Partial<Record<UtmKey | ClickIdKey, string>> & {
+  landing_page?: string;
+  referrer?: string;
   pageUrl?: string;
+  /** @deprecated Use landing_page. Kept so older clients still parse. */
+  landingPage?: string;
 };
 
 const STORAGE_KEY = "rr-attribution";
+const MAX_FIELD_LENGTH = 500;
+
+function clip(value: string) {
+  return value.trim().slice(0, MAX_FIELD_LENGTH);
+}
 
 function readStored(): Attribution {
   try {
@@ -24,19 +35,28 @@ function readStored(): Attribution {
   }
 }
 
+function firstLandingPath() {
+  return `${window.location.pathname}${window.location.search}`;
+}
+
+/**
+ * Capture first-touch ad attribution on landing and persist it in
+ * sessionStorage so later client navigations keep the original values.
+ */
 export function captureAttribution() {
-  const params = new URLSearchParams(window.location.search);
-  const utms: Attribution = {};
-  for (const key of UTM_KEYS) {
-    const value = params.get(key)?.trim();
-    if (value) utms[key] = value;
-  }
-
   const stored = readStored();
-  const hasNewUtms = Object.keys(utms).length > 0;
-  if (!hasNewUtms && stored.landingPage) return;
+  if (stored.landing_page || stored.landingPage) return;
 
-  const next: Attribution = { ...utms, landingPage: window.location.href };
+  const params = new URLSearchParams(window.location.search);
+  const next: Attribution = {
+    landing_page: clip(firstLandingPath()),
+    referrer: clip(document.referrer || ""),
+  };
+
+  for (const key of [...UTM_KEYS, ...CLICK_ID_KEYS]) {
+    const value = params.get(key);
+    if (value?.trim()) next[key] = clip(value);
+  }
 
   try {
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -44,5 +64,11 @@ export function captureAttribution() {
 }
 
 export function getAttribution(): Attribution {
-  return { ...readStored(), pageUrl: window.location.href };
+  captureAttribution();
+  const stored = readStored();
+  return {
+    ...stored,
+    landing_page: stored.landing_page ?? stored.landingPage,
+    pageUrl: window.location.href,
+  };
 }

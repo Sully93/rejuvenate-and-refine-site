@@ -3,6 +3,7 @@ import {
   Sparkles, SlidersHorizontal, Repeat,
 } from "lucide-react";
 import type { ServiceData } from "@/lib/service-types";
+import { getAescapeBookingCta } from "@/lib/booking";
 
 export const aescape: ServiceData = {
   slug: "aescape",
@@ -70,5 +71,5 @@ export const aescape: ServiceData = {
 
   ctaSub: "Treat yourself to relaxation made just for you. Call to book your session.",
 
-  ctaPrimary: { label: "Call to book", href: "tel:+14693970434" },
+  ctaPrimary: getAescapeBookingCta(),
 };
