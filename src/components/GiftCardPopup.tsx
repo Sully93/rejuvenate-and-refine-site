@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { X } from "lucide-react";
 import { getAttribution } from "@/lib/attribution";
+import { trackLeadConversion } from "@/lib/lead-tracking";
 import { HERO_REMOUNT_EVENT } from "@/lib/hero-remount";
 
 type RecaptchaRenderOptions = {
@@ -68,8 +69,7 @@ const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
  *    Backdrop click and Escape are intentionally inert.
  *  - Form submit POSTs to /api/lead, which verifies the reCAPTCHA token with
  *    Google's siteverify endpoint (using RECAPTCHA_SECRET_KEY) before
- *    accepting the lead. Verified leads are currently logged to the server;
- *    the GoHighLevel hand-off lives at the TODO in src/app/api/lead/route.ts.
+ *    accepting the lead. Accepted leads are emailed through Resend.
  *  - reCAPTCHA v2 ("I'm not a robot") is rendered via the official Google
  *    widget. Site key comes from NEXT_PUBLIC_RECAPTCHA_SITE_KEY in env.
  *
@@ -379,6 +379,7 @@ export default function GiftCardPopup() {
       // dropping them straight back to the page. handleClose (X, back button)
       // resets form + captcha when they dismiss, so we keep those values
       // around here in case the user reopens dev tools to retry.
+      trackLeadConversion("popup");
       setForm(initialForm);
       resetCaptcha();
       setStep("success");

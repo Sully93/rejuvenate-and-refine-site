@@ -36,6 +36,7 @@ export interface FooterDisplayProps extends React.HTMLAttributes<HTMLElement> {
   hours?: FooterHour[];
   copyrightText?: string;
   legalLinks?: FooterLink[];
+  certification?: ReactNode;
 }
 
 export const FooterDisplay: FC<FooterDisplayProps> = ({
@@ -53,6 +54,7 @@ export const FooterDisplay: FC<FooterDisplayProps> = ({
   hours = [],
   copyrightText,
   legalLinks = [],
+  certification,
   className,
   ...props
 }) => {
@@ -216,19 +218,22 @@ export const FooterDisplay: FC<FooterDisplayProps> = ({
         {/* Bottom bar */}
         <div className="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-cream/40">
           <p>{copyright}</p>
-          {legalLinks.length > 0 && (
-            <div className="flex gap-6">
-              {legalLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="py-2 hover:text-cream/70 transition-colors"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+            {certification}
+            {legalLinks.length > 0 && (
+              <div className="flex gap-6">
+                {legalLinks.map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className="py-2 hover:text-cream/70 transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </footer>

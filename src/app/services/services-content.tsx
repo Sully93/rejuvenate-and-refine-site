@@ -4,7 +4,7 @@ import { ServiceBlogCard } from "@/components/ui/service-blog-card";
 import { SectionHeading } from "@/components/SectionHeading";
 import { PageHero } from "@/components/ui/page-hero";
 import { FeatureImageSplit } from "@/components/ui/feature-image-split";
-import { openBooking } from "@/lib/booking";
+import { getAescapeBookingCta, openBooking } from "@/lib/booking";
 
 type ServiceItem = {
   title: string;
@@ -236,7 +236,7 @@ export default function ServicesPage() {
           description="Relax and let tension melt away at exactly the pressure you love, for 15 minutes or a full hour. No scheduling stress, no waiting. Just book, unwind, and leave feeling looser and recharged."
           imageSrc="/images/20231212_Maku_Aescape_1613_R3_full_ShopifyOptimized.webp"
           imageAlt="Recovery massage with Aescape at Rejuvenate & Refine"
-          buttonPrimary={{ label: "Call to book", href: "tel:+14693970434" }}
+          buttonPrimary={getAescapeBookingCta()}
           buttonSecondary={{ label: "Learn more", href: "/services/aescape" }}
         />
       </section>
