@@ -1,4 +1,4 @@
-name: Deploy to Cloudflare Workers
+name: CI
 
 on:
   push:
@@ -7,21 +7,15 @@ on:
 
 permissions:
   contents: read
-  deployments: write
-  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  deploy:
-    name: ${{ github.event_name == 'pull_request' && 'Preview' || 'Production' }}
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.event_name == 'pull_request' && 'Preview' || 'Production' }}
-      url: ${{ steps.extract-url.outputs.url }}
-
     steps:
       - uses: actions/checkout@v4
 
@@ -32,61 +26,14 @@ jobs:
 
       - run: npm ci
 
-      # NEXT_PUBLIC_* vars are baked into the JS bundle at build time, NOT
-      # read from the Worker at runtime — so they must be set HERE, not as
-      # Cloudflare Worker secrets. Server-only vars (RECAPTCHA_SECRET_KEY,
-      # RESEND_API_KEY) are correctly placed as Cloudflare runtime secrets.
-      - run: npx opennextjs-cloudflare build
+      - run: npm run typecheck
+
+      # NEXT_PUBLIC_* vars are baked into the JS bundle at build time.
+      - run: npm run build
         env:
           NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
-          NEXT_PUBLIC_GA4_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_GA4_MEASUREMENT_ID }}
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
           NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
           NEXT_PUBLIC_LEGITSCRIPT_SEAL_URL: ${{ vars.NEXT_PUBLIC_LEGITSCRIPT_SEAL_URL }}
           NEXT_PUBLIC_LEGITSCRIPT_BADGE_IMG_URL: ${{ vars.NEXT_PUBLIC_LEGITSCRIPT_BADGE_IMG_URL }}
           NEXT_PUBLIC_AESCAPE_BOOKING_URL: ${{ vars.NEXT_PUBLIC_AESCAPE_BOOKING_URL }}
-
-      - name: Deploy to production
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        id: deploy-prod
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
-
-      - name: Deploy preview
-        if: github.event_name == 'pull_request'
-        id: deploy-preview
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: versions upload
-
-      - name: Extract deployment URL
-        id: extract-url
-        shell: bash
-        env:
-          PROD_OUTPUT: ${{ steps.deploy-prod.outputs.command-output }}
-          PREVIEW_OUTPUT: ${{ steps.deploy-preview.outputs.command-output }}
-        run: |
-          COMBINED="$PROD_OUTPUT$PREVIEW_OUTPUT"
-          URL=$(printf '%s' "$COMBINED" | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -n1)
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          echo "Extracted deployment URL: $URL"
-
-      - name: Comment preview URL on PR
-        if: github.event_name == 'pull_request' && steps.extract-url.outputs.url != ''
-        uses: marocchino/sticky-pull-request-comment@v2
-        with:
-          header: cloudflare-preview
-          message: |
-            🚀 **Preview deployment ready**
-
-            | | |
-            |---|---|
-            | **Preview URL** | ${{ steps.extract-url.outputs.url }} |
-            | **Commit** | `${{ github.event.pull_request.head.sha }}` |
-            | **Workflow** | [Run #${{ github.run_number }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) |
-
-            <sub>This comment updates with each push to the PR.</sub>

@@ -1,4 +1,8 @@
-import { UTM_KEYS, type Attribution } from "@/lib/attribution";
+import {
+  CLICK_ID_KEYS,
+  UTM_KEYS,
+  type Attribution,
+} from "@/lib/attribution";
 
 const RESEND_URL = "https://api.resend.com/emails";
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -36,11 +40,21 @@ export function parseAttribution(v: unknown): Attribution {
   if (!v || typeof v !== "object") return {};
   const source = v as Record<string, unknown>;
   const out: Attribution = {};
-  for (const key of [...UTM_KEYS, "landingPage", "pageUrl"] as const) {
+  for (const key of [
+    ...UTM_KEYS,
+    ...CLICK_ID_KEYS,
+    "landing_page",
+    "referrer",
+    "landingPage",
+    "pageUrl",
+  ] as const) {
     const value = source[key];
     if (typeof value === "string" && value.trim()) {
       out[key] = value.trim().slice(0, MAX_FIELD_LENGTH);
     }
+  }
+  if (!out.landing_page && out.landingPage) {
+    out.landing_page = out.landingPage;
   }
   return out;
 }
@@ -67,7 +81,9 @@ export function buildPodiumLeadEmail(lead: PodiumLead) {
     `Marketing SMS consent: ${yesNo(lead.consentMarketing)} (${lead.submittedAt})`,
     `Tier: ${tier}`,
     ...UTM_KEYS.map((key) => `${key}: ${a[key] ?? "n/a"}`),
-    `Landing page: ${a.landingPage ?? "n/a"}`,
+    ...CLICK_ID_KEYS.map((key) => `${key}: ${a[key] ?? "n/a"}`),
+    `landing_page: ${a.landing_page ?? a.landingPage ?? "n/a"}`,
+    `referrer: ${a.referrer ?? "n/a"}`,
     `Page URL: ${a.pageUrl ?? "n/a"}`,
   ];
   if (lead.interest) messageParts.push(`Interest: ${lead.interest}`);

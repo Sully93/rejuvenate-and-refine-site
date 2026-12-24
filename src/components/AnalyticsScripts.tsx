@@ -15,7 +15,8 @@ function readPublicId(value: string | undefined, pattern: RegExp) {
  */
 export function AnalyticsScripts() {
   const ga4Id = readPublicId(
-    process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID,
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ??
+      process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID,
     GA4_ID_RE,
   );
   const metaPixelId = readPublicId(

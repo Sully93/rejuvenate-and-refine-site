@@ -4,6 +4,7 @@ import {
   sendLeadEmails,
   type PodiumLead,
 } from "@/lib/podium-lead-email";
+import { forwardLeadToPodiumWebhook } from "@/lib/podium-webhook";
 
 /**
  * POST /api/lead
@@ -18,7 +19,9 @@ import {
  *             SMS consents). No captcha.
  *
  * Every channel is delivered by Resend to Podium's intake inbox and the
- * R&R internal lead inbox. Anything that touches RECAPTCHA_SECRET_KEY or
+ * R&R internal lead inbox. When PODIUM_WEBHOOK_URL is set, the same lead
+ * is also forwarded to that webhook. Webhook failures never fail the
+ * visitor's submission. Anything that touches RECAPTCHA_SECRET_KEY or
  * RESEND_API_KEY MUST stay in this file (or other server-only files).
  */
 
@@ -67,11 +70,10 @@ function resolveChannel(v: unknown): Channel {
   return "popup";
 }
 
-// In-memory sliding-window rate limiter. NOTE: this is per Worker isolate, so
-// at scale a determined attacker hitting multiple isolates gets effectively
-// `limit × isolate_count` capacity. Treat this as a first line of defense
-// against trivial abuse; durable cross-isolate limiting belongs at the edge
-// (Cloudflare WAF / Rate Limiting binding).
+// In-memory sliding-window rate limiter. NOTE: this is per server instance, so
+// at scale a determined attacker hitting multiple instances gets effectively
+// `limit × instance_count` capacity. Treat this as a first line of defense
+// against trivial abuse; durable limiting belongs at the edge.
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT_PER_WINDOW = 5;
 const rateBuckets = new Map<string, number[]>();
@@ -79,7 +81,7 @@ const rateBuckets = new Map<string, number[]>();
 function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("cf-connecting-ip") ?? "unknown";
+  return req.headers.get("x-real-ip") ?? "unknown";
 }
 
 function isRateLimited(ip: string): boolean {
@@ -128,7 +130,10 @@ export async function POST(req: Request) {
 }
 
 async function deliverLead(lead: PodiumLead) {
-  const result = await sendLeadEmails(lead);
+  const [result] = await Promise.all([
+    sendLeadEmails(lead),
+    forwardLeadToPodiumWebhook(lead),
+  ]);
   if (result.ok) return { ok: true as const };
 
   if (result.failed.length === 0) {
@@ -202,7 +207,7 @@ async function handlePopup(req: Request, body: LeadPayload) {
       );
     }
 
-    // The forwarded IP is optional but improves Google's signal. Cloudflare
+    // The forwarded IP is optional but improves Google's signal. Vercel
     // and most reverse proxies set x-forwarded-for.
     const forwardedFor = req.headers.get("x-forwarded-for");
     const remoteIp = forwardedFor
